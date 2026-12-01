@@ -1,4 +1,4 @@
-import { google } from "googleapis";
+import { auth, sheets } from "@googleapis/sheets";
 
 /**
  * Google Sheets client configuration.
@@ -11,15 +11,13 @@ const SCOPES = ["https://www.googleapis.com/auth/spreadsheets"];
  * Get authenticated Google Sheets client.
  */
 export function getSheetsClient() {
-	const auth = new google.auth.GoogleAuth({
-		credentials: {
-			client_email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
-			private_key: process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
-		},
+	const jwt = new auth.JWT({
+		email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
+		key: process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
 		scopes: SCOPES,
 	});
 
-	return google.sheets({ version: "v4", auth });
+	return sheets({ version: "v4", auth: jwt });
 }
 
 export const SHEET_ID = process.env.GOOGLE_SHEET_ID;

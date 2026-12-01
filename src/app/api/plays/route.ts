@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { createPlayUseCase, getPlaysUseCase } from "@/features/plays";
+import { ValidationError } from "@/features/plays/views/create/domain/validate";
 
 /**
  * GET /api/plays - Get all plays
@@ -17,7 +18,7 @@ export async function GET() {
 	} catch (error) {
 		console.error("Error fetching plays:", error);
 		return NextResponse.json(
-			{ error: "Failed to fetch plays" },
+			{ error: "No se pudieron cargar las partidas." },
 			{ status: 500 },
 		);
 	}
@@ -33,22 +34,24 @@ export async function POST(request: Request) {
 			return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 		}
 
-		const body = await request.json();
-		const { date, game, bggId, players } = body;
-
+		const body = await request.json().catch(() => null);
 		const playId = await createPlayUseCase({
-			date,
-			game,
-			bggId: bggId != null ? Number(bggId) : undefined,
+			date: body?.date,
+			game: body?.game,
+			bggId: body?.bggId,
+			players: body?.players,
 			createdBy: session.user.email,
-			players,
 		});
 
 		return NextResponse.json({ playId }, { status: 201 });
 	} catch (error) {
+		if (error instanceof ValidationError) {
+			return NextResponse.json({ error: error.message }, { status: 400 });
+		}
 		console.error("Error creating play:", error);
-		const message =
-			error instanceof Error ? error.message : "Failed to create play";
-		return NextResponse.json({ error: message }, { status: 500 });
+		return NextResponse.json(
+			{ error: "No se pudo guardar la partida. Intenta de nuevo." },
+			{ status: 500 },
+		);
 	}
 }

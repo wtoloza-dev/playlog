@@ -7,7 +7,9 @@ A web app to track board game results with friends. Records player rankings (1st
 - **Runtime**: Bun
 - **Framework**: Next.js 16 (App Router)
 - **Auth**: Auth.js v5 (Google OAuth)
-- **Database**: Google Sheets (via Service Account)
+- **Database**: Google Sheets (via Service Account, `@googleapis/sheets`)
+- **Data fetching**: SWR over BFF route handlers
+- **Tests**: `bun test`
 - **Styling**: Tailwind CSS v4
 - **Linting**: Biome
 
@@ -38,6 +40,9 @@ GOOGLE_SHEET_ID=your-google-sheet-id
 
 # BGG (optional): game search and covers. Register at https://boardgamegeek.com/applications
 BGG_API_TOKEN=your-bgg-bearer-token
+
+# Recommended: only these Google accounts can sign in (comma separated)
+ALLOWED_EMAILS=you@gmail.com,friend@gmail.com
 ```
 
 **BGG token:** The XML API requires a Bearer token. Register your app at [boardgamegeek.com/applications](https://boardgamegeek.com/applications) (choose non-commercial for PlayLog), wait for approval, then create a Token and set `BGG_API_TOKEN`. Without it, BGG search and covers will not work.
@@ -61,6 +66,8 @@ Open [http://localhost:3000](http://localhost:3000)
 | `bun run dev` | Start dev server |
 | `bun run build` | Production build |
 | `bun run start` | Start production server |
+| `bun test` | Run tests |
+| `bun run typecheck` | Type-check with tsc |
 | `bun run lint` | Check code with Biome |
 | `bun run lint:fix` | Auto-fix lint issues |
 | `bun run format` | Format code with Biome |
@@ -80,6 +87,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for details on:
 - App uses Google OAuth (test mode: add users in Google Cloud Console)
 - Google Sheet is private, accessed via Service Account
 - Only authenticated users can view/create plays
+- `ALLOWED_EMAILS` limits sign-in to your group; without it, any account Google lets through gets in
+- Game data and covers come from [BoardGameGeek](https://boardgamegeek.com) ("Powered by BGG")
 
 ## Publishing & Deploy (Vercel)
 
@@ -108,6 +117,7 @@ Sustituye `TU_USUARIO/playlog` por tu usuario y nombre del repo.
    - `GOOGLE_SERVICE_ACCOUNT_EMAIL`
    - `GOOGLE_PRIVATE_KEY` (pega la clave completa; en Vercel no hace falta escapar `\n`)
    - `GOOGLE_SHEET_ID`
+   - `BGG_API_TOKEN` y `ALLOWED_EMAILS`
    - `AUTH_TRUST_HOST` = `true` (recomendado para Auth.js en Vercel)
 4. **Deploy**. Vercel detecta Next.js y usa `bun run build` si hace falta.
 

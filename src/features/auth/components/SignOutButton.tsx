@@ -8,14 +8,14 @@ export function SignOutButton() {
 		<form
 			action={async () => {
 				"use server";
-				await signOut({ redirectTo: "/" });
+				await signOut({ redirectTo: "/login" });
 			}}
 		>
 			<button
 				type="submit"
-				className="rounded-lg px-4 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+				className="min-h-10 rounded-lg px-2 text-sm font-medium text-muted hover:text-ink"
 			>
-				Sign out
+				Salir
 			</button>
 		</form>
 	);

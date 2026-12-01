@@ -4,7 +4,8 @@
  * Writes (createPlay, addMyGame, syncMyGames) invalidate the relevant key so the next read is fresh.
  */
 
-const TTL_MS = 60 * 60 * 1000; // 60 minutes
+/** Short on purpose: each server instance has its own cache, so a long TTL hides a friend's new play. */
+const TTL_MS = 30 * 1000;
 
 interface Entry<T> {
 	value: T;

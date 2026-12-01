@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { searchBgg } from "@/lib/bgg";
+import { BggError, searchBgg } from "@/lib/bgg";
 
 /**
  * GET /api/bgg/search?q=catan
- * Search BGG for board games. Returns id, name, year.
+ * Search BGG for board games, with covers.
  */
 export async function GET(request: Request) {
 	try {
@@ -13,16 +13,14 @@ export async function GET(request: Request) {
 			return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 		}
 
-		const { searchParams } = new URL(request.url);
-		const q = searchParams.get("q")?.trim();
-		if (!q) {
-			return NextResponse.json([]);
-		}
-
-		const items = await searchBgg(q);
-		return NextResponse.json(items);
+		const q = new URL(request.url).searchParams.get("q") ?? "";
+		return NextResponse.json(await searchBgg(q.slice(0, 80)));
 	} catch (error) {
 		console.error("BGG search error:", error);
-		return NextResponse.json({ error: "Search failed" }, { status: 502 });
+		const message =
+			error instanceof BggError
+				? error.message
+				: "No se pudo buscar en BoardGameGeek.";
+		return NextResponse.json({ error: message }, { status: 502 });
 	}
 }

@@ -2,20 +2,15 @@
  * Create-play view – form and UI types.
  */
 
+/** The array order of entries is the finishing order. */
 export interface PlayerEntry {
-	id: string;
 	name: string;
-	score?: number;
+	/** Kept as typed so "-" and empty stay editable. */
+	score: string;
 }
 
-export interface CreatePlayFormData {
-	game: string;
-	date: string;
-	players: PlayerEntry[];
-}
-
-export interface BggSearchItem {
-	id: number;
+export interface SelectedGame {
 	name: string;
-	year?: number;
+	bggId?: number;
+	imageUrl?: string;
 }

@@ -2,95 +2,81 @@
 
 import Link from "next/link";
 import useSWR from "swr";
+import { API_STATS } from "@/constants";
+import { PlayCard } from "@/features/plays/views/list/ui/PlayCard";
+import { formatShortDate } from "@/shared/domain/date";
+import { playerColor } from "@/shared/domain/players";
+import { Cover } from "@/shared/ui/Cover";
+import { Meeple } from "@/shared/ui/Meeple";
+import { ErrorState, Loading } from "@/shared/ui/states";
 import type { GameStats } from "../domain/types";
 
-async function fetcher(url: string): Promise<GameStats> {
-	const response = await fetch(url);
-	if (!response.ok) {
-		if (response.status === 404) throw new Error("Juego no encontrado");
-		throw new Error("Error al cargar estadísticas");
-	}
-	return response.json();
-}
-
 export function GameStatsPage({ slug }: { slug: string }) {
-	const { data, error, isLoading } = useSWR<GameStats>(
-		`/api/stats/games/${encodeURIComponent(slug)}`,
-		fetcher,
+	const { data, error, mutate } = useSWR<GameStats>(
+		`${API_STATS}/games/${encodeURIComponent(slug)}`,
 	);
 
-	if (error) {
-		return (
-			<div className="flex flex-col items-center p-8">
-				<p className="text-red-500">{error.message}</p>
-				<Link
-					href="/plays/stats/games"
-					className="mt-4 text-sm font-medium text-zinc-600 dark:text-zinc-400"
-				>
-					← Volver a juegos
-				</Link>
-			</div>
-		);
-	}
-
-	if (isLoading || !data) {
-		return (
-			<div className="flex flex-col items-center p-8">
-				<p className="text-zinc-500 dark:text-zinc-400">Cargando...</p>
-			</div>
+	if (!data) {
+		return error ? (
+			<ErrorState message={error.message} onRetry={() => mutate()} />
+		) : (
+			<Loading />
 		);
 	}
 
 	return (
-		<div className="flex flex-col items-center p-8">
-			<main className="w-full max-w-2xl space-y-6">
-				<div className="flex items-center justify-between">
-					<h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">
-						{data.game}
-					</h1>
-					<Link
-						href="/plays/stats/games"
-						className="text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
-					>
-						← Por juego
-					</Link>
+		<div className="flex flex-col gap-6">
+			<Link href="/plays/stats" className="self-start text-sm underline">
+				Volver al marcador
+			</Link>
+
+			<header className="flex items-center gap-4">
+				<Cover
+					src={data.thumbnailUrl}
+					name={data.game}
+					sizes="112px"
+					className="size-28"
+				/>
+				<div className="min-w-0">
+					<h1 className="text-2xl font-extrabold">{data.game}</h1>
+					<p className="text-muted">
+						{data.history.length}{" "}
+						{data.history.length === 1 ? "partida" : "partidas"}
+					</p>
+					{data.topScore && (
+						<p className="text-sm">
+							Puntaje más alto: <strong>{data.topScore.score}</strong> de{" "}
+							{data.topScore.name}, {formatShortDate(data.topScore.date)}
+						</p>
+					)}
 				</div>
+			</header>
 
-				<section className="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-					<p className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
-						{data.plays} {data.plays === 1 ? "partida" : "partidas"}
-					</p>
-				</section>
+			<section>
+				<h2 className="mb-2 text-lg font-bold">Victorias</h2>
+				<ul className="panel divide-y divide-line">
+					{data.players.map((player) => (
+						<li key={player.name} className="flex items-center gap-3 p-3">
+							<Meeple color={playerColor(player.name)} className="size-7" />
+							<span className="flex-1 font-semibold">{player.name}</span>
+							<span className="text-sm text-muted">
+								{player.wins} de {player.totalPlays}
+							</span>
+						</li>
+					))}
+				</ul>
+			</section>
 
-				{data.winsPerPlayer.length > 0 ? (
-					<section>
-						<h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-							Victorias por jugador
-						</h2>
-						<div className="overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-							<ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
-								{data.winsPerPlayer.map(({ name, wins }) => (
-									<li
-										key={name}
-										className="flex items-center justify-between px-4 py-3"
-									>
-										<span className="font-medium text-zinc-900 dark:text-zinc-50">
-											{name}
-										</span>
-										<span className="text-zinc-600 dark:text-zinc-400">
-											{wins} {wins === 1 ? "victoria" : "victorias"}
-										</span>
-									</li>
-								))}
-							</ul>
-						</div>
-					</section>
-				) : (
-					<p className="text-zinc-500 dark:text-zinc-400">
-						Sin datos de victorias para este juego.
-					</p>
-				)}
-			</main>
+			<section>
+				<h2 className="mb-2 text-lg font-bold">Historial</h2>
+				<ul className="panel divide-y divide-line">
+					{data.history.map((play) => (
+						<li key={play.id}>
+							<PlayCard play={play} title={formatShortDate(play.date)} />
+						</li>
+					))}
+				</ul>
+			</section>
 		</div>
 	);
 }

@@ -1,34 +1,24 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { getMyGames, addMyGame } from "@/features/my-games/repository";
-
-const DEFAULT_LIMIT = 5;
-const MAX_LIMIT = 10;
+import { addMyGame } from "@/features/my-games/repository";
+import { getCollectionUseCase } from "@/features/my-games/useCases/getCollectionUseCase";
 
 /**
- * GET /api/my-games?page=1&limit=5
- * List user's games (paginated).
+ * GET /api/my-games
+ * The collection, with how often each game has been played.
  */
-export async function GET(request: Request) {
+export async function GET() {
 	try {
 		const session = await auth();
 		if (!session?.user) {
 			return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 		}
 
-		const { searchParams } = new URL(request.url);
-		const page = Math.max(1, Number(searchParams.get("page")) || 1);
-		const limit = Math.min(
-			MAX_LIMIT,
-			Math.max(1, Number(searchParams.get("limit")) || DEFAULT_LIMIT),
-		);
-
-		const result = await getMyGames(page, limit);
-		return NextResponse.json(result);
+		return NextResponse.json(await getCollectionUseCase());
 	} catch (error) {
 		console.error("My games list error:", error);
 		return NextResponse.json(
-			{ error: "Failed to load games" },
+			{ error: "No se pudo cargar la colección." },
 			{ status: 502 },
 		);
 	}
@@ -45,10 +35,10 @@ export async function POST(request: Request) {
 			return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 		}
 
-		const body = await request.json();
-		const bggId = body?.bggId != null ? Number(body.bggId) : NaN;
+		const body = await request.json().catch(() => null);
+		const bggId = Number(body?.bggId);
 		if (!Number.isInteger(bggId) || bggId < 1) {
-			return NextResponse.json({ error: "Invalid bggId" }, { status: 400 });
+			return NextResponse.json({ error: "Juego no válido." }, { status: 400 });
 		}
 
 		await addMyGame(bggId);
@@ -56,7 +46,7 @@ export async function POST(request: Request) {
 	} catch (error) {
 		console.error("Add my game error:", error);
 		return NextResponse.json(
-			{ error: "Failed to add game" },
+			{ error: "No se pudo agregar el juego." },
 			{ status: 502 },
 		);
 	}

@@ -1,48 +1,35 @@
 /**
- * Computes stats for a single game. Uses shared gameToSlug for slug resolution.
+ * Computes stats for a single game, found by the slug of its name.
  */
 
+import { gameKey } from "@/features/plays/shared/domain/identity";
 import type { Play } from "@/features/plays/shared/domain/types";
-import { gameToSlug } from "@/features/stats/shared/domain/slug";
-import type { GameStats, WinsPerPlayer } from "./types";
+import { summarizePlayers } from "@/features/stats/shared/domain/summarize";
+import { slugify } from "@/shared/domain/text";
+import type { GameStats } from "./types";
 
 export function computeGameStats(
 	plays: Play[],
 	slug: string,
 ): GameStats | null {
-	const gameName = findGameNameBySlug(plays, slug);
-	if (!gameName) return null;
+	const match = plays.find((p) => slugify(p.game) === slugify(slug));
+	if (!match) return null;
 
-	const gamePlays = plays.filter((p) => p.game === gameName);
-	const winsMap = new Map<string, number>();
-
-	for (const play of gamePlays) {
-		for (const p of play.players) {
-			if (p.position !== 1) continue;
-			const name = p.name.trim() || "?";
-			winsMap.set(name, (winsMap.get(name) ?? 0) + 1);
+	const history = plays.filter((p) => gameKey(p) === gameKey(match));
+	let topScore: GameStats["topScore"];
+	for (const play of history) {
+		for (const { name, score } of play.players) {
+			if (score !== undefined && (!topScore || score > topScore.score)) {
+				topScore = { name, score, date: play.date };
+			}
 		}
 	}
-
-	const winsPerPlayer: WinsPerPlayer[] = Array.from(winsMap.entries())
-		.map(([name, wins]) => ({ name, wins }))
-		.sort((a, b) => b.wins - a.wins);
 
 	return {
-		game: gameName,
-		plays: gamePlays.length,
-		winsPerPlayer,
+		game: match.game,
+		thumbnailUrl: match.gameThumbnailUrl,
+		players: summarizePlayers(history),
+		topScore,
+		history,
 	};
-}
-
-export function findGameNameBySlug(plays: Play[], slug: string): string | null {
-	const slugLower = slug.toLowerCase().trim();
-	const seen = new Set<string>();
-	for (const play of plays) {
-		if (play.game && !seen.has(play.game)) {
-			seen.add(play.game);
-			if (gameToSlug(play.game) === slugLower) return play.game;
-		}
-	}
-	return null;
 }

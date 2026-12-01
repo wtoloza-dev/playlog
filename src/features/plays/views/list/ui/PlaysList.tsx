@@ -1,57 +1,67 @@
-import { PlayCard } from "./PlayCard";
+import Link from "next/link";
 import type { Play } from "@/features/plays/shared/domain/types";
+import { summarizePlayers } from "@/features/stats/shared/domain/summarize";
+import { formatNight } from "@/shared/domain/date";
+import { ScoreTrack } from "@/shared/ui/ScoreTrack";
+import { EmptyState } from "@/shared/ui/states";
+import { PlayCard } from "./PlayCard";
 
 export interface PlaysListProps {
 	plays: Play[];
-	isLoading: boolean;
+	visible: number;
+	onShowMore: () => void;
 }
 
-export function PlaysList({ plays, isLoading }: PlaysListProps) {
-	if (isLoading) {
-		return (
-			<div className="flex flex-col items-center p-8">
-				<main className="w-full max-w-2xl">
-					<p className="text-zinc-500 dark:text-zinc-400">Loading...</p>
-				</main>
-			</div>
-		);
+/** Plays grouped by the date they happened: one block per game night. */
+function groupByNight(plays: Play[]): [string, Play[]][] {
+	const nights = new Map<string, Play[]>();
+	for (const play of plays) {
+		const night = nights.get(play.date);
+		if (night) night.push(play);
+		else nights.set(play.date, [play]);
 	}
+	return [...nights];
+}
+
+export function PlaysList({ plays, visible, onShowMore }: PlaysListProps) {
+	const nights = groupByNight(plays);
 
 	return (
-		<div className="flex flex-col items-center p-8">
-			<main className="w-full max-w-2xl lg:max-w-4xl">
-				<div className="mb-8 flex items-center justify-between">
-					<h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">
-						Plays
-					</h1>
-					<div className="flex items-center gap-3">
-						<a
-							href="/plays/stats"
-							className="text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
-						>
-							Estadísticas
-						</a>
-						<a
-							href="/plays/new"
-							className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
-						>
-							+ New Play
-						</a>
-					</div>
-				</div>
+		<div className="flex flex-col gap-6">
+			<h1 className="sr-only">Partidas</h1>
 
-				{plays.length === 0 ? (
-					<p className="text-zinc-500 dark:text-zinc-400">
-						No plays recorded yet. Start by adding your first game!
+			{plays.length === 0 ? (
+				<EmptyState title="Todavía no hay partidas">
+					<p className="text-muted">
+						Anota la primera y los meeples empiezan a avanzar.
 					</p>
-				) : (
-					<div className="mx-auto grid w-full max-w-[280px] grid-cols-1 gap-4 lg:max-w-[580px] lg:grid-cols-2">
-						{plays.map((play) => (
-							<PlayCard key={play.id} play={play} />
+				</EmptyState>
+			) : (
+				<ScoreTrack players={summarizePlayers(plays)} />
+			)}
+
+			<Link href="/plays/new" className="btn btn-primary text-base">
+				Anotar partida
+			</Link>
+
+			{nights.slice(0, visible).map(([date, night]) => (
+				<section key={date}>
+					<h2 className="mb-2 text-lg font-bold">{formatNight(date)}</h2>
+					<ul className="panel divide-y divide-line">
+						{night.map((play) => (
+							<li key={play.id}>
+								<PlayCard play={play} />
+							</li>
 						))}
-					</div>
-				)}
-			</main>
+					</ul>
+				</section>
+			))}
+
+			{nights.length > visible && (
+				<button type="button" onClick={onShowMore} className="btn btn-quiet">
+					Ver noches anteriores
+				</button>
+			)}
 		</div>
 	);
 }

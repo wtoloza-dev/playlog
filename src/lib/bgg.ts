@@ -1,32 +1,16 @@
 /**
- * BoardGameGeek XML API2 client.
- * Uses server-side fetch; no CORS from browser.
- * Rate limit: avoid calling too frequently (BGG may return 503).
+ * BoardGameGeek XML API2 client (server only).
+ * The API requires a Bearer token: https://boardgamegeek.com/applications
+ * Terms ask apps to credit BGG; see the collection and search screens.
  */
 
+import { XMLParser } from "fast-xml-parser";
+import { decodeEntities, slugify } from "@/shared/domain/text";
+
 const BGG_BASE = "https://boardgamegeek.com/xmlapi2";
-const BOARDGAME = "boardgame";
-
-/** Headers for BGG requests. Requires BGG_API_TOKEN (register at boardgamegeek.com/applications). */
-function getBggHeaders(): HeadersInit {
-	const headers: HeadersInit = {
-		"User-Agent":
-			"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-		Accept: "application/xml, text/xml, */*",
-		"Accept-Language": "en-US,en;q=0.9",
-	};
-	const token = process.env.BGG_API_TOKEN?.trim();
-	if (token) {
-		(headers as Record<string, string>)["Authorization"] = `Bearer ${token}`;
-	}
-	return headers;
-}
-
-export interface BggSearchItem {
-	id: number;
-	name: string;
-	year?: number;
-}
+/** /thing accepts at most 20 ids per request. */
+const THING_BATCH = 20;
+const SEARCH_LIMIT = 10;
 
 export interface BggGame {
 	id: number;
@@ -34,111 +18,132 @@ export interface BggGame {
 	year?: number;
 	/** Full-size box image URL. */
 	imageUrl?: string;
-	/** Thumbnail URL. */
 	thumbnailUrl?: string;
+	/** How many people rated it on BGG; only present in search results. */
+	ratings?: number;
 }
 
-import { XMLParser } from "fast-xml-parser";
+export class BggError extends Error {}
 
-/**
- * Parse search response: items with id, primary name, year.
- */
-function parseSearchXml(xml: string): BggSearchItem[] {
-	const parser = new XMLParser({ ignoreAttributes: false });
-	const doc = parser.parse(xml);
-	const items = doc?.items?.item;
-	if (!items) return [];
-	const list = Array.isArray(items) ? items : [items];
+type XmlNode = Record<string, unknown>;
 
-	return list
-		.filter((item: Record<string, unknown>) => item["@_type"] === BOARDGAME)
-		.map((item: Record<string, unknown>) => {
-			const names = item.name;
-			const nameObj = Array.isArray(names)
-				? names.find((n: Record<string, unknown>) => n["@_type"] === "primary")
-				: names;
-			const nameVal =
-				nameObj &&
-				typeof nameObj === "object" &&
-				nameObj !== null &&
-				"@_value" in nameObj
-					? (nameObj as { "@_value"?: string })["@_value"]
-					: undefined;
-			const name =
-				typeof nameVal === "string" ? nameVal : String(item["@_value"] ?? "");
-			const yp = item.yearpublished as { "@_value"?: number } | undefined;
-			const year = yp?.["@_value"] != null ? Number(yp["@_value"]) : undefined;
-			return {
-				id: Number(item["@_id"]),
-				name: name || "Unknown",
-				year,
-			};
+const parser = new XMLParser({
+	ignoreAttributes: false,
+	isArray: (tag) => tag === "item" || tag === "name",
+});
+
+function attr(node: unknown): string | undefined {
+	const value = (node as XmlNode | undefined)?.["@_value"];
+	return value == null ? undefined : String(value);
+}
+
+function ratingCount(item: XmlNode): number | undefined {
+	const statistics = item.statistics as { ratings?: XmlNode } | undefined;
+	return Number(attr(statistics?.ratings?.usersrated)) || undefined;
+}
+
+/** Items from a /search or /thing response, without duplicates. */
+export function parseItems(xml: string): BggGame[] {
+	const items: XmlNode[] = parser.parse(xml)?.items?.item ?? [];
+	const games = new Map<number, BggGame>();
+
+	for (const item of items) {
+		const id = Number(item["@_id"]);
+		if (!id || games.has(id)) continue;
+		const names = (item.name ?? []) as XmlNode[];
+		const primary = names.find((n) => n["@_type"] === "primary") ?? names[0];
+		const year = Number(attr(item.yearpublished));
+		games.set(id, {
+			id,
+			name: decodeEntities(attr(primary) ?? `Juego ${id}`),
+			year: year || undefined,
+			ratings: ratingCount(item),
+			imageUrl: typeof item.image === "string" ? item.image : undefined,
+			thumbnailUrl:
+				typeof item.thumbnail === "string" ? item.thumbnail : undefined,
 		});
-}
-
-/**
- * Parse thing response: single item with image, thumbnail, name, year.
- */
-function parseThingXml(xml: string): BggGame | null {
-	const parser = new XMLParser({ ignoreAttributes: false });
-	const doc = parser.parse(xml);
-	const item = doc?.items?.item;
-	if (!item) return null;
-
-	const id = Number(item["@_id"]);
-	const names = item.name;
-	const nameObj = Array.isArray(names)
-		? names.find((n: Record<string, unknown>) => n["@_type"] === "primary")
-		: names;
-	const name =
-		nameObj && typeof nameObj["@_value"] === "string"
-			? nameObj["@_value"]
-			: typeof item.name === "string"
-				? item.name
-				: "Unknown";
-	const year =
-		item.yearpublished?.["@_value"] != null
-			? Number(item.yearpublished["@_value"])
-			: undefined;
-	const imageUrl = getTextContent(item.image);
-	const thumbnailUrl = getTextContent(item.thumbnail);
-
-	return { id, name, year, imageUrl, thumbnailUrl };
-}
-
-function getTextContent(value: unknown): string | undefined {
-	if (typeof value === "string") return value;
-	if (
-		value &&
-		typeof value === "object" &&
-		"#text" in value &&
-		typeof (value as { "#text": string })["#text"] === "string"
-	) {
-		return (value as { "#text": string })["#text"];
 	}
-	return undefined;
+
+	return [...games.values()];
 }
 
-/**
- * Search board games by query string.
- */
-export async function searchBgg(query: string): Promise<BggSearchItem[]> {
-	const q = query.trim().replace(/\s+/g, "+");
-	if (!q) return [];
-	const url = `${BGG_BASE}/search?query=${encodeURIComponent(q)}&type=${BOARDGAME}`;
-	const res = await fetch(url, { headers: getBggHeaders() });
-	if (!res.ok) throw new Error(`BGG search failed: ${res.status}`);
-	const xml = await res.text();
-	return parseSearchXml(xml);
+/** Exact title first, then titles starting with the query; popular ones lead. */
+export function rankResults(games: BggGame[], query: string): BggGame[] {
+	const wanted = slugify(query);
+	const score = (game: BggGame) => {
+		const name = slugify(game.name);
+		if (name === wanted) return 0;
+		return name.startsWith(wanted) ? 1 : 2;
+	};
+	return [...games].sort(
+		(a, b) =>
+			score(a) - score(b) || (b.ratings ?? 0) - (a.ratings ?? 0) || a.id - b.id,
+	);
 }
 
-/**
- * Get one board game by BGG id (name, image, thumbnail, year).
- */
-export async function getBggGame(id: number): Promise<BggGame | null> {
-	const url = `${BGG_BASE}/thing?id=${id}`;
-	const res = await fetch(url, { headers: getBggHeaders() });
-	if (!res.ok) throw new Error(`BGG thing failed: ${res.status}`);
-	const xml = await res.text();
-	return parseThingXml(xml);
+async function request(path: string): Promise<string> {
+	const token = process.env.BGG_API_TOKEN?.trim();
+	if (!token) throw new BggError("Falta configurar BGG_API_TOKEN.");
+
+	for (let attempt = 0; ; attempt++) {
+		const response = await fetch(`${BGG_BASE}/${path}`, {
+			headers: {
+				Authorization: `Bearer ${token}`,
+				"User-Agent": "PlayLog",
+			},
+			cache: "no-store",
+		});
+		if (response.ok && response.status !== 202) return response.text();
+
+		if (response.status === 401 || response.status === 403) {
+			throw new BggError("BoardGameGeek rechazó el token. Genera uno nuevo.");
+		}
+		const busy = [202, 429, 503].includes(response.status);
+		if (!busy || attempt >= 2) {
+			throw new BggError(`BoardGameGeek no respondió (${response.status}).`);
+		}
+		await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
+	}
+}
+
+/** Details (names and covers) for any number of games. */
+export async function getBggGames(
+	ids: number[],
+	{ stats = false } = {},
+): Promise<BggGame[]> {
+	const games: BggGame[] = [];
+	for (let i = 0; i < ids.length; i += THING_BATCH) {
+		const batch = ids.slice(i, i + THING_BATCH);
+		const path = `thing?id=${batch.join(",")}${stats ? "&stats=1" : ""}`;
+		games.push(...parseItems(await request(path)));
+	}
+	return games;
+}
+
+/** Search by title; the best matches come back with their covers. */
+export async function searchBgg(query: string): Promise<BggGame[]> {
+	const q = query.trim();
+	if (q.length < 2) return [];
+
+	const xml = await request(
+		`search?query=${encodeURIComponent(q)}&type=boardgame`,
+	);
+	// Popularity only comes with the details, so fetch one full batch of
+	// candidates and rank again.
+	const candidates = rankResults(parseItems(xml), q).slice(0, THING_BATCH);
+	if (!candidates.length) return [];
+
+	try {
+		const ids = candidates.map((g) => g.id);
+		const details = new Map(
+			(await getBggGames(ids, { stats: true })).map((g) => [g.id, g]),
+		);
+		const full = candidates.map((game) => ({
+			...game,
+			...details.get(game.id),
+		}));
+		return rankResults(full, q).slice(0, SEARCH_LIMIT);
+	} catch {
+		return candidates.slice(0, SEARCH_LIMIT);
+	}
 }

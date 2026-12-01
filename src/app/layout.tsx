@@ -1,21 +1,26 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import { SWRProvider } from "./SWRProvider";
 import "./globals.css";
 
-const geistSans = Geist({
-	variable: "--font-geist-sans",
+const heading = Bricolage_Grotesque({
+	variable: "--font-heading",
 	subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-	variable: "--font-geist-mono",
+const body = Figtree({
+	variable: "--font-body",
 	subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-	title: "Board Games Tracker",
-	description: "Track board game results with friends",
+	title: { default: "PlayLog", template: "%s | PlayLog" },
+	description: "El marcador de nuestras noches de juegos",
+};
+
+export const viewport: Viewport = {
+	themeColor: "#1e5245",
+	viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -24,10 +29,8 @@ export default function RootLayout({
 	children: React.ReactNode;
 }>) {
 	return (
-		<html lang="en">
-			<body
-				className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-			>
+		<html lang="es">
+			<body className={`${heading.variable} ${body.variable} antialiased`}>
 				<SWRProvider>{children}</SWRProvider>
 			</body>
 		</html>

@@ -1,5 +1,7 @@
-import { HomePage } from "@/features/home";
+import { redirect } from "next/navigation";
+import { auth } from "@/auth";
 
-export default function Page() {
-	return <HomePage />;
+export default async function Page() {
+	const session = await auth();
+	redirect(session?.user ? "/plays" : "/login");
 }

@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { PlayDetailPage } from "@/features/plays";
+
+export const metadata: Metadata = { title: "Partida" };
 
 export default async function PlayDetailRoute({
 	params,

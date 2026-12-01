@@ -8,62 +8,42 @@ PlayLog uses a **vertical slicing** architecture where each feature is self-cont
 
 ```
 src/
-├── auth.ts                    # Auth.js (NextAuth v5) configuration
-├── proxy.ts                   # Route protection middleware (Next.js convention)
-│
-├── lib/
-│   └── sheetsClient.ts        # Google Sheets client (shared infrastructure)
-│
-├── constants/
-│   └── games.ts               # Game list for autocomplete
-│
+├── auth.ts                 # Auth.js v5 + ALLOWED_EMAILS allowlist
+├── proxy.ts                # Route protection (Next.js proxy)
+├── lib/                    # Sheets client, short-lived cache, BGG client
+├── shared/
+│   ├── domain/             # Pure helpers: text, dates, player colors, fetcher
+│   └── ui/                 # AppShell, Meeple, Cover, ScoreTrack, states
 ├── features/
-│   ├── createPlay/            # Feature: register a game play
-│   │   ├── types.ts           # Feature-specific types
-│   │   ├── repository.ts      # Data access (createPlay only)
-│   │   ├── createPlayUseCase.ts # Business logic + validation
-│   │   ├── CreatePlayForm.tsx # Presentation component
-│   │   ├── CreatePlayPage.tsx # Container component
-│   │   └── index.ts           # Public exports
-│   │
-│   ├── listPlays/             # Feature: view game plays
-│   │   ├── types.ts
-│   │   ├── repository.ts      # Data access (getPlays only)
-│   │   ├── getPlaysUseCase.ts
-│   │   ├── PlayCard.tsx       # Presentation
-│   │   ├── PlaysList.tsx      # Presentation
-│   │   ├── ListPlaysPage.tsx  # Container
-│   │   └── index.ts
-│   │
-│   ├── auth/                  # Auth UI components
-│   │   └── components/
-│   │
-│   └── home/                  # Landing page
-│       └── components/
-│
-├── app/                       # Next.js App Router
-│   ├── api/
-│   │   ├── auth/[...nextauth]/ # Auth.js route handlers
-│   │   └── plays/route.ts      # BFF endpoint (GET/POST)
-│   │
-│   ├── login/page.tsx
+│   ├── auth/
+│   ├── bgg/                # Search hook and results list
+│   ├── my-games/           # Collection: repository, use case, screen
 │   ├── plays/
-│   │   ├── layout.tsx         # Shared layout (header + user info)
-│   │   ├── page.tsx           # Renders ListPlaysPage
-│   │   └── new/page.tsx       # Renders CreatePlayPage
-│   └── page.tsx               # Renders HomePage
+│   │   ├── shared/         # Types, repository, game identity
+│   │   └── views/          # create, list, detail
+│   └── stats/
+│       ├── shared/domain/  # Player and game aggregations
+│       └── views/          # overview, by-game, by-player
+└── app/                    # Pages and BFF route handlers
 ```
+
+## Game identity
+
+A game is identified by its BGG id, not its spelling. `unifyGameNames` gives
+every play of one game the collection's name, so differently typed titles are
+counted together. The sheet itself is not rewritten.
+
+## Caching
+
+Sheet reads are cached in memory for 30 seconds. Writes clear the cache of the
+instance that made them; the short TTL covers other serverless instances.
 
 ## Design Patterns
 
 ### Vertical Slicing
 
-Each feature (`createPlay`, `listPlays`) is autonomous and contains everything it needs:
-
-- **types.ts** - TypeScript interfaces specific to the feature
-- **repository.ts** - Data access layer (only exposes what the feature needs)
-- **useCase.ts** - Business logic and validation
-- **Components** - Container (state/logic) and Presentation (pure UI)
+Each feature keeps its own types, data access, business logic (`domain/`,
+`useCases/`) and UI together.
 
 ### Container/Presentation
 
@@ -75,10 +55,9 @@ Each feature (`createPlay`, `listPlays`) is autonomous and contains everything i
 Each feature's repository only exposes the methods it needs:
 
 ```typescript
-// createPlay/repository.ts
+// features/plays/shared/repository.ts
 export async function createPlay(data: CreatePlayInput): Promise<string>
 
-// listPlays/repository.ts  
 export async function getPlays(): Promise<PlayData[]>
 ```
 
@@ -87,12 +66,12 @@ export async function getPlays(): Promise<PlayData[]>
 Business logic lives in use cases, separated from data access:
 
 ```typescript
-// createPlayUseCase.ts
-export async function createPlayUseCase(input: CreatePlayInput): Promise<string> {
-  // Validation
-  if (input.players.length < 2) throw new Error("...");
-  // Delegate to repository
-  return createPlay(input);
+// features/plays/views/create/useCases/createPlayUseCase.ts
+export async function createPlayUseCase(input) {
+  const play = validatePlay(input);   // domain/validate.ts
+  const playId = await createPlay(play);
+  if (play.bggId) await addMyGame(play.bggId); // best effort, for the cover
+  return playId;
 }
 ```
 
@@ -155,7 +134,7 @@ export async function POST(request: Request) {
 1. User clicks "Sign in with Google"
 2. Auth.js handles OAuth flow with Google
 3. Session stored in cookie
-4. `proxy.ts` protects `/plays/*` routes
+4. `proxy.ts` protects `/plays/*` and `/games/*`
 5. API routes check session before processing
 
 ## Google Sheets Data Model

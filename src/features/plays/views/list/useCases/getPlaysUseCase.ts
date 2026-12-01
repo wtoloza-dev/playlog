@@ -1,25 +1,28 @@
 /**
- * Use case: get all plays (for list view and downstream consumers).
- * Enriches plays with game cover from games cache (no BGG API).
+ * Use case: get all plays, newest game night first.
+ * Adds the cover from the collection and gives each game a single name.
  */
 
-import { getGamesCacheMap } from "@/features/my-games/repository";
-import { getPlays } from "@/features/plays/shared/repository";
+import { getAllMyGames } from "@/features/my-games/repository";
+import { unifyGameNames } from "@/features/plays/shared/domain/identity";
 import type { Play } from "@/features/plays/shared/domain/types";
+import { getPlays } from "@/features/plays/shared/repository";
 
 export async function getPlaysUseCase(): Promise<Play[]> {
-	const [playsData, cacheMap] = await Promise.all([
+	const [playsData, collection] = await Promise.all([
 		getPlays(),
-		getGamesCacheMap(),
+		getAllMyGames(),
 	]);
-	return playsData.map((data) => {
-		const cached = data.bggId ? cacheMap.get(data.bggId) : undefined;
+	const owned = new Map(collection.map((game) => [game.bggId, game]));
+
+	const plays = playsData.map((data) => {
+		const game = data.bggId ? owned.get(data.bggId) : undefined;
 		return {
 			id: data.playId,
 			date: data.date,
 			game: data.game,
 			bggId: data.bggId,
-			gameThumbnailUrl: cached?.imageUrl ?? cached?.thumbnailUrl,
+			gameThumbnailUrl: game?.imageUrl ?? game?.thumbnailUrl,
 			players: data.players.map((p) => ({
 				position: p.position,
 				name: p.playerName,
@@ -27,4 +30,9 @@ export async function getPlaysUseCase(): Promise<Play[]> {
 			})),
 		};
 	});
+
+	return unifyGameNames(
+		plays,
+		new Map(collection.map((game) => [game.bggId, game.name])),
+	);
 }
