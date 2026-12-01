@@ -13,7 +13,7 @@ src/
 ├── lib/                    # Sheets client, short-lived cache, BGG client
 ├── shared/
 │   ├── domain/             # Pure helpers: text, dates, player colors, fetcher
-│   └── ui/                 # AppShell, Meeple, Cover, ScoreTrack, states
+│   └── ui/                 # AppShell, Meeple, Cover, states
 ├── features/
 │   ├── auth/
 │   ├── bgg/                # Search hook and results list
