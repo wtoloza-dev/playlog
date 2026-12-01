@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { unifyGameNames } from "@/features/plays/shared/domain/identity";
 import type { Play } from "@/features/plays/shared/domain/types";
+import { rankByAverage } from "./shared/domain/summarize";
 import { computeGameStats } from "./views/by-game/domain/computeGameStats";
 import { computePlayerStats } from "./views/by-player/domain/computePlayerStats";
 import { computeStats } from "./views/overview/domain/computeStats";
@@ -24,6 +25,52 @@ const plays = unifyGameNames(
 	],
 	new Map(),
 );
+
+describe("consistency", () => {
+	test("places, last places and recent form", () => {
+		const jess = computeStats(plays).players.find((p) => p.name === "Jess");
+		expect(jess).toMatchObject({
+			averagePosition: 1.33,
+			places: [2, 1, 0, 0],
+			lasts: 1,
+			topTwo: 2,
+			recent: [1, 2, 1],
+		});
+	});
+
+	test("a regular beats someone with a single lucky play", () => {
+		const players = computeStats(plays).players;
+		const guest = {
+			...players[0],
+			name: "Invitado",
+			totalPlays: 1,
+			averagePosition: 1,
+		};
+		expect(rankByAverage([guest, ...players]).at(-1)?.name).toBe("Invitado");
+	});
+
+	test("average points per game", () => {
+		const will = computeGameStats(plays, "survive-the-island")?.players.find(
+			(p) => p.name === "Will",
+		);
+		expect(will).toMatchObject({ averageScore: 9.5, bestScore: 10 });
+	});
+});
+
+describe("awards", () => {
+	test("streaks count back from the latest play", () => {
+		const jess = computeStats(plays).players.find((p) => p.name === "Jess");
+		expect([jess?.winStreak, jess?.drought]).toEqual([1, 0]);
+	});
+
+	test("titles need enough plays and go to the right person", () => {
+		const crown = computeStats(plays).awards.find(
+			(a) => a.title === "Corona de la mesa",
+		);
+		expect(crown?.names).toEqual(["Jess"]);
+		expect(computeStats(plays.slice(0, 1)).awards).toEqual([]);
+	});
+});
 
 describe("stats", () => {
 	test("two spellings of one game are one game", () => {

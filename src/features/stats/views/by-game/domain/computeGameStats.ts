@@ -28,7 +28,19 @@ export function computeGameStats(
 	return {
 		game: match.game,
 		thumbnailUrl: match.gameThumbnailUrl,
-		players: summarizePlayers(history),
+		players: summarizePlayers(history).map((player) => {
+			const scores = history
+				.flatMap((play) => play.players)
+				.filter((p) => p.name === player.name)
+				.flatMap((p) => (p.score === undefined ? [] : [p.score]));
+			if (!scores.length) return player;
+			const total = scores.reduce((sum, score) => sum + score, 0);
+			return {
+				...player,
+				averageScore: Math.round((total / scores.length) * 10) / 10,
+				bestScore: Math.max(...scores),
+			};
+		}),
 		topScore,
 		history,
 	};
