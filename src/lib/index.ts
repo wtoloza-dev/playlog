@@ -2,8 +2,8 @@
  * Shared library exports.
  */
 export {
+	GAMES_SHEET,
 	getSheetsClient,
 	SHEET_ID,
 	SHEET_NAME,
-	GAMES_SHEET,
 } from "./sheetsClient";

@@ -6,5 +6,5 @@ export default async function GameStatsRoute({
 	params: Promise<{ slug: string }>;
 }) {
 	const { slug } = await params;
-	return <GameStatsPage slug={slug} />;
+	return <GameStatsPage slug={decodeURIComponent(slug)} />;
 }

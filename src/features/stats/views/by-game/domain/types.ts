@@ -2,13 +2,13 @@
  * By-game (single game) stats types.
  */
 
-export interface WinsPerPlayer {
-	name: string;
-	wins: number;
-}
+import type { Play } from "@/features/plays/shared/domain/types";
+import type { PlayerStats } from "@/features/stats/shared/domain/types";
 
 export interface GameStats {
 	game: string;
-	plays: number;
-	winsPerPlayer: WinsPerPlayer[];
+	thumbnailUrl?: string;
+	players: PlayerStats[];
+	topScore?: { name: string; score: number; date: string };
+	history: Play[];
 }

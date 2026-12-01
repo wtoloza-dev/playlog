@@ -16,17 +16,20 @@ export async function GET(
 		}
 
 		const { slug } = await params;
-		const gameStats = await getGameStatsUseCase(slug);
+		const gameStats = await getGameStatsUseCase(decodeURIComponent(slug));
 
 		if (!gameStats) {
-			return NextResponse.json({ error: "Game not found" }, { status: 404 });
+			return NextResponse.json(
+				{ error: "Ese juego no tiene partidas." },
+				{ status: 404 },
+			);
 		}
 
 		return NextResponse.json(gameStats);
 	} catch (error) {
 		console.error("Error fetching game stats:", error);
 		return NextResponse.json(
-			{ error: "Failed to fetch game stats" },
+			{ error: "No se pudo cargar el juego." },
 			{ status: 500 },
 		);
 	}

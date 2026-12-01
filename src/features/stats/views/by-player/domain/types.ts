@@ -2,11 +2,18 @@
  * By-player (single player) stats types.
  */
 
-export interface PlayerDetailStats {
-	name: string;
-	totalPlays: number;
+import type { Play } from "@/features/plays/shared/domain/types";
+import type { PlayerStats } from "@/features/stats/shared/domain/types";
+
+export interface PlayerGameRecord {
+	slug: string;
+	game: string;
+	thumbnailUrl?: string;
+	plays: number;
 	wins: number;
-	winRate: number | undefined;
-	podiums: number;
-	averagePosition: number | undefined;
+}
+
+export interface PlayerDetailStats extends PlayerStats {
+	games: PlayerGameRecord[];
+	history: Play[];
 }

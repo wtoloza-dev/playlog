@@ -1,29 +1,31 @@
 "use client";
 
-import { API_PLAYS } from "@/constants";
+import { useState } from "react";
 import useSWR from "swr";
+import { API_PLAYS } from "@/constants";
 import type { Play } from "@/features/plays/shared/domain/types";
+import { ErrorState, Loading } from "@/shared/ui/states";
 import { PlaysList } from "./PlaysList";
 
-async function fetcher(url: string): Promise<Play[]> {
-	const response = await fetch(url);
-	if (!response.ok) throw new Error("Failed to fetch plays");
-	return response.json();
-}
+const NIGHTS_PER_STEP = 6;
 
 export function ListPlaysPage() {
-	const { data: plays = [], error, isLoading } = useSWR<Play[]>(
-		API_PLAYS,
-		fetcher,
-	);
+	const { data, error, mutate } = useSWR<Play[]>(API_PLAYS);
+	const [visible, setVisible] = useState(NIGHTS_PER_STEP);
 
-	if (error) {
-		return (
-			<div className="flex flex-col items-center p-8">
-				<p className="text-red-500">{error.message}</p>
-			</div>
+	if (!data) {
+		return error ? (
+			<ErrorState message={error.message} onRetry={() => mutate()} />
+		) : (
+			<Loading />
 		);
 	}
 
-	return <PlaysList plays={plays} isLoading={isLoading} />;
+	return (
+		<PlaysList
+			plays={data}
+			visible={visible}
+			onShowMore={() => setVisible((n) => n + NIGHTS_PER_STEP)}
+		/>
+	);
 }

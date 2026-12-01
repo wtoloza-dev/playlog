@@ -1,158 +1,100 @@
 "use client";
 
+import Link from "next/link";
 import type { Play, PlayerResult } from "@/features/plays/shared/domain/types";
+import { formatNight } from "@/shared/domain/date";
+import { playerColor } from "@/shared/domain/players";
+import { slugify } from "@/shared/domain/text";
+import { Cover } from "@/shared/ui/Cover";
+import { Meeple } from "@/shared/ui/Meeple";
 
 export interface PlayDetailProps {
 	play: Play;
 }
 
-/** Podium order: 2nd left, 1st center, 3rd right. */
-const PODIUM_POSITIONS = [2, 1, 3] as const;
+/** Block heights per finishing place. Shown 2nd, 1st, 3rd like a real podium. */
+const STEPS: Record<number, { order: string; height: string }> = {
+	1: { order: "order-2", height: "h-24" },
+	2: { order: "order-1", height: "h-16" },
+	3: { order: "order-3", height: "h-11" },
+};
 
-function getPodiumPlayers(players: PlayerResult[]): (PlayerResult | null)[] {
-	const byPosition = new Map(players.map((p) => [p.position, p]));
-	return PODIUM_POSITIONS.map((pos) => byPosition.get(pos) ?? null);
-}
-
-function PlayerRow({
-	player,
-}: {
-	player: PlayerResult;
-}) {
+function Step({ player }: { player: PlayerResult }) {
+	const step = STEPS[player.position];
 	return (
-		<li className="flex items-center justify-between px-4 py-3">
-			<span className="font-medium text-zinc-900 dark:text-zinc-50">
-				#{player.position} {player.name}
+		<li className={`flex w-1/3 flex-col items-center ${step.order}`}>
+			<Meeple
+				color={playerColor(player.name)}
+				className="meeple-placed size-14 drop-shadow-[0_0_1.5px_white]"
+				style={{ animationDelay: `${(3 - player.position) * 150}ms` }}
+			/>
+			<span className="max-w-full truncate font-display text-lg font-bold">
+				{player.name}
 			</span>
-			{player.score !== undefined && (
-				<span className="text-zinc-600 dark:text-zinc-400">
-					{player.score} pts
-				</span>
-			)}
+			<span className="text-sm text-white/75 tabular-nums">
+				{player.score !== undefined ? `${player.score} puntos` : " "}
+			</span>
+			<span
+				className={`mt-1 flex w-full justify-center rounded-t-lg bg-felt-deep pt-1 font-display text-2xl font-extrabold ${step.height}`}
+			>
+				{player.position}
+			</span>
 		</li>
 	);
 }
 
-/**
- * Presentational component: shows a single play (game, date, thumbnail).
- * Top 3 shown as a podium; rest in a list.
- */
+/** One play: the box, the podium and anyone from fourth place on. */
 export function PlayDetail({ play }: PlayDetailProps) {
-	const [second, first, third] = getPodiumPlayers(play.players);
+	const podium = play.players.filter((p) => p.position <= 3);
 	const rest = play.players.filter((p) => p.position > 3);
 
 	return (
-		<div className="space-y-6">
-			{/* Header: thumbnail + game name + date */}
-			<div className="flex overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-				<div className="relative h-40 w-40 shrink-0 overflow-hidden bg-zinc-200 dark:bg-zinc-700">
-					{play.gameThumbnailUrl ? (
-						<>
-							{/* biome-ignore lint/performance/noImgElement: same image as background */}
-							<img
-								src={play.gameThumbnailUrl}
-								alt=""
-								className="absolute inset-0 h-full w-full scale-110 object-cover blur"
-								aria-hidden
-							/>
-							{/* biome-ignore lint/performance/noImgElement: URL from games cache */}
-							<img
-								src={play.gameThumbnailUrl}
-								alt=""
-								className="absolute inset-0 h-full w-full object-contain"
-							/>
-						</>
-					) : (
-						<div className="absolute inset-0 bg-zinc-200 dark:bg-zinc-700" />
-					)}
+		<div className="flex flex-col gap-5">
+			<header className="flex items-center gap-4">
+				<Cover
+					src={play.gameThumbnailUrl}
+					name={play.game}
+					sizes="112px"
+					className="size-28"
+				/>
+				<div className="min-w-0">
+					<h1 className="text-2xl font-extrabold">{play.game}</h1>
+					<p className="text-muted">{formatNight(play.date)}</p>
+					<Link
+						href={`/plays/stats/games/${slugify(play.game)}`}
+						className="text-sm underline"
+					>
+						Ver historial del juego
+					</Link>
 				</div>
-				<div className="flex min-w-0 flex-1 flex-col justify-center px-4 py-3">
-					<h1 className="truncate text-xl font-bold text-zinc-900 dark:text-zinc-50">
-						{play.game}
-					</h1>
-					<p className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-						{play.date}
-					</p>
-				</div>
-			</div>
+			</header>
 
-			{/* Podium: 2nd · 1st · 3rd */}
-			<section>
-				<h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-					Podio
-				</h2>
-				<div className="flex items-end justify-center gap-2 sm:gap-4">
-					{/* 2nd place - left */}
-					<div className="flex flex-1 flex-col items-center rounded-t-lg border border-zinc-200 bg-zinc-100/80 pt-4 pb-3 dark:border-zinc-700 dark:bg-zinc-800/80">
-						<span className="mb-1 text-2xl font-bold text-zinc-400 dark:text-zinc-500" aria-hidden>2º</span>
-						{second ? (
-							<>
-								<span className="text-center font-semibold text-zinc-900 dark:text-zinc-50">
-									{second.name}
-								</span>
-								{second.score !== undefined && (
-									<span className="text-sm text-zinc-600 dark:text-zinc-400">
-										{second.score} pts
-									</span>
-								)}
-							</>
-						) : (
-							<span className="text-zinc-400 dark:text-zinc-500">—</span>
-						)}
-					</div>
-					{/* 1st place - center (tallest) */}
-					<div className="flex flex-1 flex-col items-center rounded-t-lg border-2 border-amber-400/60 bg-amber-50/90 pt-6 pb-3 dark:border-amber-500/50 dark:bg-amber-950/40">
-						<span className="mb-1 text-3xl font-bold text-amber-600 dark:text-amber-400" aria-hidden>1º</span>
-						{first ? (
-							<>
-								<span className="text-center font-bold text-zinc-900 dark:text-zinc-50">
-									{first.name}
-								</span>
-								{first.score !== undefined && (
-									<span className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-										{first.score} pts
-									</span>
-								)}
-							</>
-						) : (
-							<span className="text-zinc-400 dark:text-zinc-500">—</span>
-						)}
-					</div>
-					{/* 3rd place - right */}
-					<div className="flex flex-1 flex-col items-center rounded-t-lg border border-zinc-200 bg-zinc-100/80 pt-2 pb-3 dark:border-zinc-700 dark:bg-zinc-800/80">
-						<span className="mb-1 text-xl font-bold text-zinc-500 dark:text-zinc-600" aria-hidden>3º</span>
-						{third ? (
-							<>
-								<span className="text-center font-semibold text-zinc-900 dark:text-zinc-50">
-									{third.name}
-								</span>
-								{third.score !== undefined && (
-									<span className="text-sm text-zinc-600 dark:text-zinc-400">
-										{third.score} pts
-									</span>
-								)}
-							</>
-						) : (
-							<span className="text-zinc-400 dark:text-zinc-500">—</span>
-						)}
-					</div>
-				</div>
-			</section>
+			<ol
+				aria-label="Podio"
+				className="flex items-end gap-2 rounded-2xl bg-felt px-3 pt-4 text-white"
+			>
+				{podium.map((player) => (
+					<Step key={player.name} player={player} />
+				))}
+			</ol>
 
-			{/* Rest of players (4th onwards) */}
 			{rest.length > 0 && (
-				<section>
-					<h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-						Resto
-					</h2>
-					<div className="overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-						<ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
-							{rest.map((player) => (
-								<PlayerRow key={`${player.position}-${player.name}`} player={player} />
-							))}
-						</ul>
-					</div>
-				</section>
+				<ol start={4} className="panel divide-y divide-line">
+					{rest.map((player) => (
+						<li key={player.name} className="flex items-center gap-3 p-3">
+							<span className="w-5 text-center font-display font-bold">
+								{player.position}
+							</span>
+							<Meeple color={playerColor(player.name)} className="size-6" />
+							<span className="flex-1 font-semibold">{player.name}</span>
+							{player.score !== undefined && (
+								<span className="text-muted tabular-nums">
+									{player.score} puntos
+								</span>
+							)}
+						</li>
+					))}
+				</ol>
 			)}
 		</div>
 	);

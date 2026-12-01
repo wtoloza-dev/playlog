@@ -4,7 +4,7 @@ import { syncMyGames } from "@/features/my-games/repository";
 
 /**
  * POST /api/my-games/sync
- * Sync BGG data for all games in my collection into the games sheet.
+ * Refresh BGG names and covers for every game in the collection.
  */
 export async function POST() {
 	try {
@@ -13,12 +13,11 @@ export async function POST() {
 			return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 		}
 
-		const result = await syncMyGames();
-		return NextResponse.json(result);
+		return NextResponse.json(await syncMyGames());
 	} catch (error) {
 		console.error("My games sync error:", error);
 		return NextResponse.json(
-			{ error: "Failed to sync games" },
+			{ error: "No se pudo actualizar desde BoardGameGeek." },
 			{ status: 502 },
 		);
 	}

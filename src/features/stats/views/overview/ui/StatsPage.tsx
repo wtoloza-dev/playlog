@@ -1,171 +1,121 @@
 "use client";
 
-import { API_STATS } from "@/constants";
+import Link from "next/link";
 import useSWR from "swr";
+import { API_STATS } from "@/constants";
+import { playerColor } from "@/shared/domain/players";
+import { Cover } from "@/shared/ui/Cover";
+import { Meeple } from "@/shared/ui/Meeple";
+import { EmptyState, ErrorState, Loading } from "@/shared/ui/states";
 import type { Stats } from "../domain/types";
 
-async function fetcher(url: string): Promise<Stats> {
-	const response = await fetch(url);
-	if (!response.ok) throw new Error("Failed to fetch stats");
-	return response.json();
-}
-
-function formatPercent(value: number | undefined): string {
-	if (value == null) return "—";
-	return `${Math.round(value * 100)}%`;
-}
-
-function formatNum(value: number | undefined): string {
-	if (value == null) return "—";
-	return String(value);
-}
-
 export function StatsPage() {
-	const { data: stats, error, isLoading } = useSWR<Stats>(API_STATS, fetcher);
+	const { data, error, mutate } = useSWR<Stats>(API_STATS);
 
-	if (error) {
-		return (
-			<div className="flex flex-col items-center p-8">
-				<p className="text-red-500">{error.message}</p>
-			</div>
-		);
-	}
-
-	if (isLoading || !stats) {
-		return (
-			<div className="flex flex-col items-center p-8">
-				<p className="text-zinc-500 dark:text-zinc-400">Cargando...</p>
-			</div>
+	if (!data) {
+		return error ? (
+			<ErrorState message={error.message} onRetry={() => mutate()} />
+		) : (
+			<Loading />
 		);
 	}
 
 	return (
-		<div className="flex flex-col items-center p-8">
-			<main className="w-full max-w-2xl space-y-8">
-				<div className="flex items-center justify-between">
-					<h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">
-						Estadísticas
-					</h1>
-					<a
-						href="/plays"
-						className="text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
-					>
-						← Partidas
-					</a>
-				</div>
+		<div className="flex flex-col gap-6">
+			<div>
+				<h1 className="text-3xl font-extrabold">Marcador</h1>
+				<p className="text-muted">
+					{data.totalPlays} partidas en {data.nights} noches de juegos
+				</p>
+			</div>
 
-				<section className="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-					<h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-						Resumen
-					</h2>
-					<p className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">
-						{stats.totalPlays}{" "}
-						<span className="font-normal text-zinc-600 dark:text-zinc-400">
-							partidas
-						</span>
-					</p>
-				</section>
-
-				<section>
-					<div className="mb-3 flex items-center justify-between">
-						<h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-							Por jugador
-						</h2>
-						<a
-							href="/plays/stats/players"
-							className="text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
-						>
-							Ver por jugador →
-						</a>
-					</div>
-					<div className="overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-						<div className="overflow-x-auto">
-							<table className="w-full text-left text-sm">
-								<thead>
-									<tr className="border-b border-zinc-200 dark:border-zinc-700">
-										<th className="px-4 py-3 font-semibold text-zinc-900 dark:text-zinc-50">
-											Jugador
-										</th>
-										<th className="px-4 py-3 font-semibold text-zinc-900 dark:text-zinc-50">
-											Partidas
-										</th>
-										<th className="px-4 py-3 font-semibold text-zinc-900 dark:text-zinc-50">
-											Victorias
-										</th>
-										<th className="px-4 py-3 font-semibold text-zinc-900 dark:text-zinc-50">
-											% victorias
-										</th>
-										<th className="px-4 py-3 font-semibold text-zinc-900 dark:text-zinc-50">
-											Podios
-										</th>
-										<th className="px-4 py-3 font-semibold text-zinc-900 dark:text-zinc-50">
-											Pos. media
-										</th>
-									</tr>
-								</thead>
-								<tbody>
-									{stats.players.map((p) => (
-										<tr
-											key={p.name}
-											className="border-b border-zinc-100 last:border-0 dark:border-zinc-800"
-										>
-											<td className="px-4 py-3 font-medium text-zinc-900 dark:text-zinc-50">
-												{p.name}
-											</td>
-											<td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">
-												{p.totalPlays}
-											</td>
-											<td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">
-												{p.wins}
-											</td>
-											<td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">
-												{formatPercent(p.winRate)}
-											</td>
-											<td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">
-												{p.podiums}
-											</td>
-											<td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">
-												{formatNum(p.averagePosition)}
-											</td>
-										</tr>
-									))}
-								</tbody>
-							</table>
-						</div>
-					</div>
-				</section>
-
-				<section>
-					<div className="mb-3 flex items-center justify-between">
-						<h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-							Juegos más jugados
-						</h2>
-						<a
-							href="/plays/stats/games"
-							className="text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
-						>
-							Ver por juego →
-						</a>
-					</div>
-					<div className="rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-						<ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
-							{stats.mostPlayedGames.map(({ game, plays }) => (
-								<li
-									key={game}
-									className="flex items-center justify-between px-4 py-3"
-								>
-									<span className="font-medium text-zinc-900 dark:text-zinc-50">
-										{game}
-									</span>
-									<span className="text-zinc-600 dark:text-zinc-400">
-										{plays} {plays === 1 ? "partida" : "partidas"}
-									</span>
+			{data.totalPlays === 0 ? (
+				<EmptyState title="Sin partidas todavía">
+					<Link href="/plays/new" className="btn btn-primary">
+						Anotar partida
+					</Link>
+				</EmptyState>
+			) : (
+				<>
+					<section>
+						<h2 className="mb-2 text-lg font-bold">Jugadores</h2>
+						<ul className="panel divide-y divide-line">
+							{data.players.map((player) => (
+								<li key={player.name}>
+									<Link
+										href={`/plays/stats/players/${encodeURIComponent(player.name)}`}
+										className="flex items-center gap-3 p-3"
+									>
+										<Meeple
+											color={playerColor(player.name)}
+											className="size-9"
+										/>
+										<span className="min-w-0 flex-1">
+											<span className="block truncate font-display text-lg font-bold">
+												{player.name}
+											</span>
+											<span className="block text-sm text-muted">
+												{player.wins} victorias en {player.totalPlays} partidas
+											</span>
+											<span
+												aria-hidden="true"
+												className="mt-1 block h-1.5 rounded-full bg-line"
+											>
+												<span
+													className="block h-full rounded-full"
+													style={{
+														width: `${player.winRate * 100}%`,
+														background: playerColor(player.name),
+													}}
+												/>
+											</span>
+										</span>
+										<span className="w-14 text-right font-display text-xl font-bold tabular-nums">
+											{Math.round(player.winRate * 100)}%
+										</span>
+									</Link>
 								</li>
 							))}
 						</ul>
-					</div>
-				</section>
-			</main>
+					</section>
+
+					<section>
+						<h2 className="mb-2 text-lg font-bold">Juegos más jugados</h2>
+						<ul className="panel divide-y divide-line">
+							{data.games.map((game) => (
+								<li key={game.slug}>
+									<Link
+										href={`/plays/stats/games/${game.slug}`}
+										className="flex items-center gap-3 p-3"
+									>
+										<Cover
+											src={game.thumbnailUrl}
+											name={game.game}
+											sizes="56px"
+											className="size-14"
+										/>
+										<span className="min-w-0 flex-1">
+											<span className="block truncate font-semibold">
+												{game.game}
+											</span>
+											<span className="block text-sm text-muted">
+												{game.leaders.length > 0 &&
+													`${game.leaders.length > 1 ? "Empate" : "Manda"}: ${game.leaders.join(", ")}`}
+											</span>
+										</span>
+										<span className="text-right text-sm text-muted">
+											<span className="block font-display text-xl font-bold text-ink tabular-nums">
+												{game.plays}
+											</span>
+											{game.plays === 1 ? "partida" : "partidas"}
+										</span>
+									</Link>
+								</li>
+							))}
+						</ul>
+					</section>
+				</>
+			)}
 		</div>
 	);
 }

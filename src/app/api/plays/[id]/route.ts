@@ -19,14 +19,17 @@ export async function GET(
 		const play = await getPlayUseCase(id);
 
 		if (!play) {
-			return NextResponse.json({ error: "Play not found" }, { status: 404 });
+			return NextResponse.json(
+				{ error: "Partida no encontrada" },
+				{ status: 404 },
+			);
 		}
 
 		return NextResponse.json(play);
 	} catch (error) {
 		console.error("Error fetching play:", error);
 		return NextResponse.json(
-			{ error: "Failed to fetch play" },
+			{ error: "No se pudo cargar la partida." },
 			{ status: 500 },
 		);
 	}

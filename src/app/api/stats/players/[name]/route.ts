@@ -20,7 +20,7 @@ export async function GET(
 
 		if (!playerStats) {
 			return NextResponse.json(
-				{ error: "Player not found" },
+				{ error: "Esa persona no tiene partidas." },
 				{ status: 404 },
 			);
 		}
@@ -29,7 +29,7 @@ export async function GET(
 	} catch (error) {
 		console.error("Error fetching player stats:", error);
 		return NextResponse.json(
-			{ error: "Failed to fetch player stats" },
+			{ error: "No se pudo cargar el jugador." },
 			{ status: 500 },
 		);
 	}

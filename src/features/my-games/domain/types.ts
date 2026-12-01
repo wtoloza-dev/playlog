@@ -10,10 +10,7 @@ export interface MyGameItem {
 	imageUrl?: string;
 }
 
-export interface MyGamesPageResult {
-	items: MyGameItem[];
-	total: number;
-	page: number;
-	limit: number;
-	totalPages: number;
+export interface CollectionItem extends MyGameItem {
+	/** How many plays have been recorded for this game. */
+	plays: number;
 }

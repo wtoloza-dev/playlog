@@ -1,6 +1,7 @@
 "use client";
 
 import { SWRConfig } from "swr";
+import { fetchJson } from "@/shared/domain/fetcher";
 
 /**
  * Global SWR configuration.
@@ -8,7 +9,7 @@ import { SWRConfig } from "swr";
  */
 export function SWRProvider({ children }: { children: React.ReactNode }) {
 	return (
-		<SWRConfig value={{ revalidateOnFocus: true }}>
+		<SWRConfig value={{ fetcher: fetchJson, revalidateOnFocus: true }}>
 			{children}
 		</SWRConfig>
 	);

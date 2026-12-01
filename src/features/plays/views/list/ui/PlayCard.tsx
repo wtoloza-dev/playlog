@@ -2,65 +2,55 @@
 
 import Link from "next/link";
 import type { Play } from "@/features/plays/shared/domain/types";
+import { playerColor } from "@/shared/domain/players";
+import { Cover } from "@/shared/ui/Cover";
+import { Meeple } from "@/shared/ui/Meeple";
 
 interface PlayCardProps {
 	play: Play;
+	/** Heading over the result; screens about one game pass the date instead. */
+	title?: string;
 }
 
-export function PlayCard({ play }: PlayCardProps) {
-	const winner = play.players[0];
+/** One result: the box, who won, then everyone else in finishing order. */
+export function PlayCard({ play, title = play.game }: PlayCardProps) {
+	const [winner, ...others] = play.players;
 
 	return (
-		<Link
-			href={`/plays/${play.id}`}
-			className="flex aspect-2/1 w-full overflow-hidden rounded-xl border border-zinc-200 bg-white transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700 dark:hover:bg-zinc-800"
-			style={{ minHeight: 0 }}
-		>
-			{/* Left half: cover to the edge, clipped by card rounded corners */}
-			<div className="relative w-1/2 shrink-0 overflow-hidden bg-zinc-200 dark:bg-zinc-700">
-				{play.gameThumbnailUrl ? (
-					<>
-						{/* Blurred background fills letterboxing */}
-						{/* biome-ignore lint/performance/noImgElement: same image as background */}
-						<img
-							src={play.gameThumbnailUrl}
-							alt=""
-							className="absolute inset-0 h-full w-full scale-110 object-cover blur"
-							aria-hidden
-						/>
-						{/* Sharp image, full visible, no crop */}
-						{/* biome-ignore lint/performance/noImgElement: URL from games cache */}
-						<img
-							src={play.gameThumbnailUrl}
-							alt=""
-							className="absolute inset-0 h-full w-full object-contain"
-						/>
-					</>
-				) : (
-					<div className="absolute inset-0 bg-zinc-200 dark:bg-zinc-700" />
-				)}
-			</div>
-			{/* Right half: 75% winner (name + score below if available), 25% date */}
-			<div className="flex w-1/2 shrink-0 flex-col">
-				<div className="flex min-h-0 flex-[0.75] flex-col items-center justify-center gap-0.5 px-2 py-1 text-center">
-					{winner ? (
-						<>
-							<p className="line-clamp-2 text-lg font-semibold text-zinc-900 dark:text-zinc-50">
-								{winner.name}
-							</p>
-							{winner.score !== undefined && (
-								<p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-									{winner.score} pts
-								</p>
-							)}
-						</>
-					) : null}
-				</div>
-				<div className="flex min-h-0 flex-[0.25] items-center justify-end border-t border-zinc-100 px-2 py-1 dark:border-zinc-800">
-					<p className="text-right text-sm font-medium text-zinc-700 dark:text-zinc-300">
-						{play.date}
+		<Link href={`/plays/${play.id}`} className="flex gap-3 rounded-2xl p-3">
+			<Cover
+				src={play.gameThumbnailUrl}
+				name={play.game}
+				sizes="80px"
+				className="size-20 self-start"
+			/>
+			<div className="min-w-0 flex-1">
+				<h3 className="truncate text-sm font-semibold text-muted">{title}</h3>
+				{winner && (
+					<p className="flex items-center gap-2">
+						<Meeple color={playerColor(winner.name)} className="size-7" />
+						<span className="truncate font-display text-xl font-bold">
+							{winner.name}
+							<span className="sr-only">, ganador</span>
+						</span>
+						{winner.score !== undefined && (
+							<span className="ml-auto font-display text-xl font-bold tabular-nums">
+								{winner.score}
+							</span>
+						)}
 					</p>
-				</div>
+				)}
+				<ol start={2} className="flex flex-wrap gap-x-3 text-sm text-muted">
+					{others.map((player) => (
+						<li key={player.name} className="flex items-center gap-1">
+							<Meeple color={playerColor(player.name)} className="size-3.5" />
+							{player.name}
+							{player.score !== undefined && (
+								<span className="tabular-nums text-ink">{player.score}</span>
+							)}
+						</li>
+					))}
+				</ol>
 			</div>
 		</Link>
 	);
