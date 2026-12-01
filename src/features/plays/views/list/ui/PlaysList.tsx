@@ -1,8 +1,6 @@
 import Link from "next/link";
 import type { Play } from "@/features/plays/shared/domain/types";
-import { summarizePlayers } from "@/features/stats/shared/domain/summarize";
 import { formatNight } from "@/shared/domain/date";
-import { ScoreTrack } from "@/shared/ui/ScoreTrack";
 import { EmptyState } from "@/shared/ui/states";
 import { PlayCard } from "./PlayCard";
 
@@ -30,14 +28,10 @@ export function PlaysList({ plays, visible, onShowMore }: PlaysListProps) {
 		<div className="flex flex-col gap-6">
 			<h1 className="sr-only">Partidas</h1>
 
-			{plays.length === 0 ? (
+			{plays.length === 0 && (
 				<EmptyState title="Todavía no hay partidas">
-					<p className="text-muted">
-						Anota la primera y los meeples empiezan a avanzar.
-					</p>
+					<p className="text-muted">Anota la primera para empezar.</p>
 				</EmptyState>
-			) : (
-				<ScoreTrack players={summarizePlayers(plays)} />
 			)}
 
 			<Link href="/plays/new" className="btn btn-primary text-base">
