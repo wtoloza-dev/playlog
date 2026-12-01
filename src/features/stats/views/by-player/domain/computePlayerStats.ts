@@ -19,18 +19,20 @@ export function computePlayerStats(
 	if (!totals) return null;
 
 	const games = summarizeGames(history)
-		.map(({ slug, game, thumbnailUrl, plays: count }) => ({
-			slug,
-			game,
-			thumbnailUrl,
-			plays: count,
-			wins: history.filter(
-				(p) =>
-					p.game === game &&
-					p.players.some((x) => x.name === name && x.position === 1),
-			).length,
-		}))
-		.sort((a, b) => b.wins - a.wins || b.plays - a.plays);
+		.map(({ slug, game, thumbnailUrl, plays: count }) => {
+			const own = summarizePlayers(history.filter((p) => p.game === game)).find(
+				(p) => p.name === name,
+			);
+			return {
+				slug,
+				game,
+				thumbnailUrl,
+				plays: count,
+				wins: own?.wins ?? 0,
+				averagePosition: own?.averagePosition ?? 0,
+			};
+		})
+		.sort((a, b) => a.averagePosition - b.averagePosition || b.plays - a.plays);
 
 	return { ...totals, games, history };
 }

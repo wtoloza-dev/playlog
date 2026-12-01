@@ -6,6 +6,7 @@ import { API_STATS } from "@/constants";
 import { playerColor } from "@/shared/domain/players";
 import { Cover } from "@/shared/ui/Cover";
 import { Meeple } from "@/shared/ui/Meeple";
+import { formatAverage, PlacesChart, RecentForm } from "@/shared/ui/Places";
 import { ErrorState, Loading } from "@/shared/ui/states";
 import type { PlayerDetailStats } from "../domain/types";
 
@@ -22,12 +23,14 @@ export function PlayerStatsPage({ playerName }: { playerName: string }) {
 		);
 	}
 
+	const share = (count: number) =>
+		`${Math.round((count / data.totalPlays) * 100)}%`;
 	const facts = [
 		["Partidas", data.totalPlays],
-		["Victorias", data.wins],
-		["Gana", `${Math.round(data.winRate * 100)}%`],
-		["Podios", data.podiums],
-		["Puesto medio", data.averagePosition],
+		["Puesto promedio", formatAverage(data.averagePosition)],
+		["Victorias", `${data.wins} (${share(data.wins)})`],
+		["Queda 1º o 2º", share(data.topTwo)],
+		["Queda de último", share(data.lasts)],
 	];
 
 	return (
@@ -41,6 +44,12 @@ export function PlayerStatsPage({ playerName }: { playerName: string }) {
 				<h1 className="text-4xl font-extrabold">{data.name}</h1>
 			</header>
 
+			<section className="panel flex flex-col gap-3 p-4">
+				<h2 className="text-lg font-bold">Dónde suele quedar</h2>
+				<PlacesChart places={data.places} />
+				<RecentForm recent={data.recent} />
+			</section>
+
 			<dl className="panel divide-y divide-line">
 				{facts.map(([label, value]) => (
 					<div key={label} className="flex justify-between px-4 py-2.5">
@@ -51,7 +60,9 @@ export function PlayerStatsPage({ playerName }: { playerName: string }) {
 			</dl>
 
 			<section>
-				<h2 className="mb-2 text-lg font-bold">Sus juegos</h2>
+				<h2 className="mb-2 text-lg font-bold">
+					Sus juegos, del mejor al peor
+				</h2>
 				<ul className="panel divide-y divide-line">
 					{data.games.map((game) => (
 						<li key={game.slug}>
@@ -68,7 +79,10 @@ export function PlayerStatsPage({ playerName }: { playerName: string }) {
 								<span className="min-w-0 flex-1 truncate font-semibold">
 									{game.game}
 								</span>
-								<span className="text-sm text-muted">
+								<span className="text-right text-sm text-muted">
+									<span className="block font-semibold text-ink">
+										promedio {formatAverage(game.averagePosition)}
+									</span>
 									ganó {game.wins} de {game.plays}
 								</span>
 							</Link>

@@ -7,13 +7,17 @@ import {
 	summarizeGames,
 	summarizePlayers,
 } from "@/features/stats/shared/domain/summarize";
+import { computeAwards } from "./computeAwards";
 import type { Stats } from "./types";
 
 export function computeStats(plays: Play[]): Stats {
+	const players = summarizePlayers(plays);
+	const games = summarizeGames(plays);
 	return {
 		totalPlays: plays.length,
 		nights: new Set(plays.map((p) => p.date)).size,
-		players: summarizePlayers(plays),
-		games: summarizeGames(plays),
+		players,
+		games,
+		awards: computeAwards(players, games),
 	};
 }
