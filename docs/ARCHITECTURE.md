@@ -34,17 +34,24 @@ A game is identified by its BGG id, not its spelling. `unifyGameNames` gives
 every play of one game the collection's name, so differently typed titles are
 counted together. The sheet itself is not rewritten.
 
-## Heat tournament
+## Heat championship
 
-`/heat` is a championship for Heat: Pedal to the Metal and its two
-expansions. There is no separate store: a Heat play is a race when it carries
-an edition (`base`, `heavy-rain`, `tunnel-vision`). Older plays without one
-stay out. Points follow the F1 scale (25, 18, 15, 12, 10, 8, 6, 4, 2, 1);
-ties break on wins, then podiums, then average place.
+`/heat` is a championship for Heat: Pedal to the Metal and the two expansions
+we own, with one table for all of them. There is no separate store: a Heat play
+is a race when it names one of the eight circuits (`HEAT_CIRCUITS`: USA, Great
+Britain, France, Italy, Japan, Mexico, Spain, Netherlands). The circuit also
+says which box it came from, so no edition is stored. Older Heat plays without
+a circuit stay out. Points follow the F1 scale (25, 18, 15, 12, 10, 8, 6, 4, 2,
+1); ties break on wins, then podiums, then average place.
 
-The `plays` sheet has two extra columns after the score: **J `edition`** and
-**K `circuit`** (free text). Add those headers to the sheet. Old rows leave
-them empty.
+The `plays` sheet has one extra column after the score: **J `circuit`** (an id
+such as `japan`). Add that header to the sheet. Old rows leave it empty, and a
+value that is not a known circuit id is ignored.
+
+`/heat/guia` is a static quick guide: the nine steps of a round, what each
+card does, corners and spin-outs, and the championship points. `/heat` wears its
+own theme (`.theme-heat` in `globals.css`): asphalt, painted kerbs and the
+Barlow Condensed font, loaded by `app/heat/layout.tsx`.
 
 ## Caching
 

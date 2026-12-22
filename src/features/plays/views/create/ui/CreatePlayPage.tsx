@@ -10,7 +10,7 @@ import {
 	HEAT_NAME,
 	PLAYER_NAMES,
 } from "@/constants";
-import type { HeatEdition } from "@/constants/heat";
+import type { HeatCircuit } from "@/constants/heat";
 import type { CollectionItem } from "@/features/my-games/domain/types";
 import type { Play } from "@/features/plays/shared/domain/types";
 import { todayLocal } from "@/shared/domain/date";
@@ -40,8 +40,7 @@ export function CreatePlayPage({
 			}
 		: null;
 	const game = picked === undefined ? preset : picked;
-	const [edition, setEdition] = useState<HeatEdition | null>(null);
-	const [circuit, setCircuit] = useState("");
+	const [circuit, setCircuit] = useState<HeatCircuit | null>(null);
 	const [date, setDate] = useState(() => todayLocal());
 	const [players, setPlayers] = useState<PlayerEntry[]>([]);
 	const [isSubmitting, setIsSubmitting] = useState(false);
@@ -69,7 +68,7 @@ export function CreatePlayPage({
 					game: game.name,
 					bggId: game.bggId,
 					...(isHeatGame({ game: game.name, bggId: game.bggId })
-						? { edition, circuit }
+						? { circuit }
 						: {}),
 					players: players.map((p) => ({
 						name: p.name,
@@ -96,9 +95,7 @@ export function CreatePlayPage({
 			players={players}
 			isSubmitting={isSubmitting}
 			error={error}
-			edition={edition}
 			circuit={circuit}
-			onEditionChange={setEdition}
 			onCircuitChange={setCircuit}
 			onGameChange={setPicked}
 			onDateChange={setDate}

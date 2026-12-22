@@ -1,7 +1,4 @@
-import type { HeatEdition } from "@/constants/heat";
-
-/** "all" is the global standings; the rest are one edition each. */
-export type HeatFilter = "all" | HeatEdition;
+import type { HeatCircuit, HeatSet } from "@/constants/heat";
 
 export interface HeatResult {
 	name: string;
@@ -12,8 +9,7 @@ export interface HeatResult {
 export interface HeatRace {
 	id: string;
 	date: string;
-	edition: HeatEdition;
-	circuit?: string;
+	circuit: HeatCircuit;
 	results: HeatResult[];
 }
 
@@ -29,8 +25,20 @@ export interface HeatStanding {
 	averagePosition: number;
 }
 
+/** What has happened on one circuit so far. */
+export interface HeatCircuitRecord {
+	id: HeatCircuit;
+	label: string;
+	set: HeatSet;
+	races: number;
+	/** Winner of the latest race there. */
+	lastWinner?: string;
+}
+
 export interface HeatTournament {
 	/** Newest first. */
 	races: HeatRace[];
-	standings: Record<HeatFilter, HeatStanding[]>;
+	standings: HeatStanding[];
+	/** Every circuit in the boxes we own, raced or not. */
+	circuits: HeatCircuitRecord[];
 }

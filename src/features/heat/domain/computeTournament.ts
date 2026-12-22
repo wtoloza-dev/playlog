@@ -1,13 +1,13 @@
 /**
- * Heat tournament: every Heat play with an edition is a race, scored on the
- * F1 scale. Plays without an edition (older ones) stay out.
+ * Heat championship: every Heat play on a known circuit is a race, scored on
+ * the F1 scale. Plays without a circuit (older ones) stay out.
  */
 
-import { HEAT_EDITIONS } from "@/constants/heat";
+import { HEAT_CIRCUITS } from "@/constants/heat";
 import type { Play } from "@/features/plays/shared/domain/types";
 import { isHeatGame } from "@/shared/domain/heat";
 import type {
-	HeatFilter,
+	HeatCircuitRecord,
 	HeatRace,
 	HeatStanding,
 	HeatTournament,
@@ -23,12 +23,11 @@ export function pointsFor(position: number): number {
 /** Plays come newest first; so do the races. */
 export function toRaces(plays: Play[]): HeatRace[] {
 	return plays.flatMap((play) => {
-		if (!play.edition || !isHeatGame(play)) return [];
+		if (!play.circuit || !isHeatGame(play)) return [];
 		return [
 			{
 				id: play.id,
 				date: play.date,
-				edition: play.edition,
 				circuit: play.circuit,
 				results: play.players.map((player) => ({
 					name: player.name,
@@ -96,14 +95,26 @@ export function computeStandings(races: HeatRace[]): HeatStanding[] {
 	return ranked;
 }
 
+/** Per circuit: how often it was raced and who won the latest race there. */
+export function computeCircuits(races: HeatRace[]): HeatCircuitRecord[] {
+	return HEAT_CIRCUITS.map(({ id, label, set }) => {
+		const there = races.filter((race) => race.circuit === id);
+		return {
+			id,
+			label,
+			set,
+			races: there.length,
+			// Races come newest first.
+			lastWinner: there[0]?.results.find((r) => r.position === 1)?.name,
+		};
+	});
+}
+
 export function computeTournament(plays: Play[]): HeatTournament {
 	const races = toRaces(plays);
-	const standings = { all: computeStandings(races) } as Record<
-		HeatFilter,
-		HeatStanding[]
-	>;
-	for (const { id } of HEAT_EDITIONS) {
-		standings[id] = computeStandings(races.filter((r) => r.edition === id));
-	}
-	return { races, standings };
+	return {
+		races,
+		standings: computeStandings(races),
+		circuits: computeCircuits(races),
+	};
 }

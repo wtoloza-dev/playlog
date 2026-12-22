@@ -1,10 +1,10 @@
 "use client";
 
-import { HEAT_EDITIONS } from "@/constants";
-import type { HeatEdition } from "@/constants/heat";
+import type { HeatCircuit } from "@/constants/heat";
 import type { CollectionItem } from "@/features/my-games/domain/types";
 import { isHeatGame } from "@/shared/domain/heat";
 import type { PlayerEntry, SelectedGame } from "../domain/types";
+import { CircuitPicker } from "./CircuitPicker";
 import { GamePicker } from "./GamePicker";
 import { PlayerRanking } from "./PlayerRanking";
 
@@ -14,10 +14,8 @@ export interface CreatePlayFormProps {
 	game: SelectedGame | null;
 	date: string;
 	players: PlayerEntry[];
-	edition: HeatEdition | null;
-	circuit: string;
-	onEditionChange: (edition: HeatEdition) => void;
-	onCircuitChange: (circuit: string) => void;
+	circuit: HeatCircuit | null;
+	onCircuitChange: (circuit: HeatCircuit) => void;
 	isSubmitting: boolean;
 	error: string | null;
 	onGameChange: (game: SelectedGame | null) => void;
@@ -32,9 +30,7 @@ export function CreatePlayForm({
 	game,
 	date,
 	players,
-	edition,
 	circuit,
-	onEditionChange,
 	onCircuitChange,
 	isSubmitting,
 	error,
@@ -48,8 +44,8 @@ export function CreatePlayForm({
 		: false;
 	const missing = !game
 		? "Elige el juego."
-		: heat && !edition
-			? "Elige la versión de Heat."
+		: heat && !circuit
+			? "Elige la pista de Heat."
 			: players.length < 2
 				? "Agrega al menos 2 jugadores."
 				: !date
@@ -67,31 +63,8 @@ export function CreatePlayForm({
 
 			{heat && (
 				<section className="flex flex-col gap-3">
-					<h2 className="text-lg font-semibold">¿Qué versión de Heat?</h2>
-					<fieldset className="min-w-0 grid grid-cols-3 gap-2">
-						<legend className="sr-only">Versión</legend>
-						{HEAT_EDITIONS.map((item) => (
-							<button
-								key={item.id}
-								type="button"
-								onClick={() => onEditionChange(item.id)}
-								aria-pressed={edition === item.id}
-								className={`btn px-2 ${edition === item.id ? "btn-primary" : "btn-quiet"}`}
-							>
-								{item.label}
-							</button>
-						))}
-					</fieldset>
-					<input
-						type="text"
-						value={circuit}
-						maxLength={40}
-						onChange={(e) => onCircuitChange(e.target.value)}
-						onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-						aria-label="Circuito"
-						placeholder="Circuito (opcional)"
-						className="field"
-					/>
+					<h2 className="text-lg font-semibold">¿En qué pista?</h2>
+					<CircuitPicker circuit={circuit} onChange={onCircuitChange} />
 				</section>
 			)}
 

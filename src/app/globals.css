@@ -43,6 +43,37 @@
 	}
 }
 
+/*
+ * The Heat championship: a 1960s Grand Prix. Asphalt, cream paint, one signal
+ * orange, gold for whoever leads. Only /heat wears it.
+ */
+.theme-heat {
+	--ground: #14161a;
+	--card: #1d2025;
+	--ink: #f4efe3;
+	--muted: #aaa699;
+	--line: #31363d;
+	--felt: #2a2f36;
+	--felt-deep: #1d2025;
+	--action: #ff5a36;
+	--on-action: #14161a;
+	--gold: #ffc425;
+	--danger: #ff8a80;
+	--font-heading: var(--font-heat), system-ui, sans-serif;
+	color-scheme: dark;
+	background: var(--ground);
+	color: var(--ink);
+}
+
+/* Painted kerb: red and cream, hard-edged. Used on the page edge and the leader. */
+.kerb {
+	background: repeating-linear-gradient(
+		-45deg,
+		var(--action) 0 10px,
+		var(--ink) 10px 20px
+	);
+}
+
 @theme inline {
 	--color-ground: var(--ground);
 	--color-card: var(--card);
