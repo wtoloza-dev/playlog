@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/shared/ui/Icon";
 import { POINTS_BY_PLACE } from "../domain/computeTournament";
@@ -255,11 +256,17 @@ export function GuidePage() {
 				<ol className="flex flex-col gap-2">
 					{STEPS.map((step, index) => (
 						<li key={step.title} className="panel flex gap-3 p-3">
-							<span className="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-line font-display text-xl tabular-nums">
-								{index + 1}
-							</span>
+							<Image
+								src={`/pasos-heat/${index + 1}.png`}
+								alt=""
+								unoptimized
+								width={88}
+								height={88}
+								className="size-16 shrink-0 rounded-full"
+							/>
 							<div className="min-w-0">
 								<h3 className="font-display text-2xl leading-tight font-semibold">
+									<span className="tabular-nums text-muted">{index + 1}. </span>
 									{step.title}
 								</h3>
 								<p className="mt-1">{step.text}</p>
@@ -382,10 +389,11 @@ export function GuidePage() {
 					))}
 				</ol>
 				<p className="text-sm text-muted">
-					Esta escala es la de vuestro campeonato, no la del bloc oficial. Gana
-					quien más puntos sume. Si empatan, decide quien terminó mejor la
-					última carrera, como en el reglamento. La parrilla de cada carrera
-					sigue la clasificación: el líder sale en la pole.
+					Es la escala del bloc de Campeonato oficial: de 9 puntos al ganador a
+					1 al sexto, y nada del séptimo en adelante. Gana quien más puntos
+					sume. Si empatan, decide quien terminó mejor la última carrera, como
+					en el reglamento. La parrilla de cada carrera sigue la clasificación:
+					el líder sale en la pole.
 				</p>
 			</section>
 

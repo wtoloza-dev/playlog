@@ -4,7 +4,7 @@ import { POINTS_BY_PLACE } from "../domain/computeTournament";
 export function PointsScale() {
 	return (
 		<section aria-label="Puntos por puesto">
-			<ol className="grid grid-cols-6 gap-1.5 sm:grid-cols-10">
+			<ol className="grid grid-cols-6 gap-1.5">
 				{POINTS_BY_PLACE.map((points, index) => (
 					<li
 						key={points}

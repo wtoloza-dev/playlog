@@ -1,6 +1,6 @@
 /**
  * Heat championship: every Heat play on a known circuit is a race, scored on
- * the F1 scale. Plays without a circuit (older ones) stay out.
+ * the scale of the official championship pad. Plays without a circuit (older ones) stay out.
  */
 
 import { HEAT_CIRCUITS } from "@/constants/heat";
@@ -14,7 +14,7 @@ import type {
 } from "./types";
 
 /** Points for 1st, 2nd, 3rd... Anyone further back scores nothing. */
-export const POINTS_BY_PLACE = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1] as const;
+export const POINTS_BY_PLACE = [9, 6, 4, 3, 2, 1] as const;
 
 export function pointsFor(position: number): number {
 	return POINTS_BY_PLACE[position - 1] ?? 0;

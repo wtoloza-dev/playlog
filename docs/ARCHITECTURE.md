@@ -17,7 +17,7 @@ src/
 ├── features/
 │   ├── auth/
 │   ├── bgg/                # Search hook and results list
-│   ├── heat/               # Heat tournament: F1 points, standings, races
+│   ├── heat/               # Heat tournament: championship points, standings, races
 │   ├── my-games/           # Collection: repository, use case, screen
 │   ├── plays/
 │   │   ├── shared/         # Types, repository, game identity
@@ -41,8 +41,8 @@ we own, with one table for all of them. There is no separate store: a Heat play
 is a race when it names one of the eight circuits (`HEAT_CIRCUITS`: USA, Great
 Britain, France, Italy, Japan, Mexico, Spain, Netherlands). The circuit also
 says which box it came from, so no edition is stored. Older Heat plays without
-a circuit stay out. Points follow the F1 scale (25, 18, 15, 12, 10, 8, 6, 4, 2,
-1). A tie on points goes to the better finish in the most recent race, as in
+a circuit stay out. Points follow the scale of the official championship pad (9, 6, 4, 3,
+2, 1; nothing from seventh on). A tie on points goes to the better finish in the most recent race, as in
 the official championship rules; wins, podiums and average place only settle
 what is left. Next race's grid follows the standings.
 

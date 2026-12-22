@@ -20,8 +20,8 @@ function race(
 }
 
 describe("points", () => {
-	test("F1 scale, and nothing past tenth", () => {
-		expect([1, 2, 3, 6, 10, 11].map(pointsFor)).toEqual([25, 18, 15, 8, 1, 0]);
+	test("official scale, and nothing past sixth", () => {
+		expect([1, 2, 3, 6, 7, 10].map(pointsFor)).toEqual([9, 6, 4, 1, 0, 0]);
 	});
 });
 
@@ -42,9 +42,9 @@ describe("championship", () => {
 
 	test("one table adds every circuit, whatever the box", () => {
 		expect(standings.map((s) => [s.name, s.points, s.wins, s.rank])).toEqual([
-			["Will", 25 + 18 + 25, 2, 1],
-			["Jess", 18 + 25 + 18, 1, 2],
-			["Ivan", 15 + 15, 0, 3],
+			["Will", 9 + 6 + 9, 2, 1],
+			["Jess", 6 + 9 + 6, 1, 2],
+			["Ivan", 4 + 4, 0, 3],
 		]);
 	});
 
@@ -73,7 +73,7 @@ describe("championship", () => {
 			race("b", ["Jess", "Will"], "italy"),
 			race("a", ["Will", "Jess"], "japan"),
 		]);
-		// Will 25+18+25, Jess 18+25+18: Will leads on points anyway.
+		// Will 9+6+9, Jess 6+9+6: Will leads on points anyway.
 		expect(all.map((s) => s.name)).toEqual(["Will", "Jess"]);
 
 		const tied = computeTournament([
@@ -81,8 +81,8 @@ describe("championship", () => {
 			race("a", ["Will", "Jess"], "usa"),
 		]).standings;
 		expect(tied.map((s) => [s.name, s.points])).toEqual([
-			["Jess", 43],
-			["Will", 43],
+			["Jess", 15],
+			["Will", 15],
 		]);
 		expect(tied.map((s) => s.rank)).toEqual([1, 2]);
 	});
@@ -96,7 +96,7 @@ describe("championship", () => {
 		]);
 		const will = all.find((s) => s.name === "Will");
 		const jess = all.find((s) => s.name === "Jess");
-		expect([will?.points, jess?.points]).toEqual([43, 43]);
+		expect([will?.points, jess?.points]).toEqual([15, 15]);
 		expect(will?.rank).toBe(jess?.rank);
 	});
 });
