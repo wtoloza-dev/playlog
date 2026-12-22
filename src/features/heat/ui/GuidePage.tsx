@@ -53,26 +53,26 @@ const STEPS = [
 
 const CARDS = [
 	{
-		icon: "bolt",
-		tone: "bg-ink",
+		image: "carta-basica",
+		size: "w-24 sm:w-32",
 		title: "Básicas",
 		text: "Tus cartas de avance, con valor de velocidad. Cada piloto tiene 12 (hay 72 en el juego). Llevan el símbolo de carta Básica.",
 	},
 	{
-		icon: "flame",
-		tone: "bg-action",
+		image: "carta-motor",
+		size: "w-24 sm:w-32",
 		title: "Motor forzado",
 		text: "Es el combustible y también el castigo. Empiezas con 6 en el Motor (tu tablero dice cuántas) y las pagas para cambiar dos marchas, hacer un Impulso o pasarte en una curva. Pagar es pasar una del Motor a tu pila de descartes. Luego vuelve a tu mazo y a tu mano, donde no se puede jugar ni descartar y te quita sitio. Solo regresa al Motor con Enfriamiento. Por eso la misma carta puede usarse varias veces en una carrera.",
 	},
 	{
-		icon: "wave",
-		tone: "bg-gold",
+		image: "carta-estres",
+		size: "w-24 sm:w-32",
 		title: "Estrés",
 		text: "Representa los lapsus de concentración. Empiezas con 3 barajadas en tu mazo, y el trompo te da más. Al jugarla, su valor es desconocido: revelas cartas del mazo hasta una Básica (entre 1 y 4) y esa cuenta. Tendrás que jugarlas para quitártelas de la mano.",
 	},
 	{
-		icon: "gear",
-		tone: "bg-meeple-teal",
+		image: "cartas-mejora",
+		size: "w-36 sm:w-52",
 		title: "Mejora inicial",
 		text: "Tres por piloto, barajadas en tu mazo al empezar. Dos (la de valor 0 y la de valor 5) se usan casi como una Básica; la diferencia es que se descartan al girarlas para resolver un símbolo. La tercera es una carta de Motor forzado extra que empieza en el mazo en vez de en el Motor. Con el módulo Boxes se devuelven a la caja.",
 	},
@@ -286,16 +286,18 @@ export function GuidePage() {
 				<h2 className="mb-2 text-2xl font-semibold">Qué hace cada carta</h2>
 				<ul className="flex flex-col gap-2">
 					{CARDS.map((card) => (
-						<li key={card.title} className="panel flex gap-3 p-3">
-							<span
-								aria-hidden="true"
-								className="flex aspect-[5/7] w-14 shrink-0 flex-col overflow-hidden rounded-lg border border-line bg-ground"
-							>
-								<span className={`h-5 ${card.tone}`} />
-								<span className="m-auto text-muted">
-									<Icon name={card.icon as "bolt"} className="size-7" />
-								</span>
-							</span>
+						<li
+							key={card.title}
+							className="panel flex gap-3 p-3 sm:gap-4 sm:p-4"
+						>
+							<Image
+								src={`/pasos-heat/${card.image}.png`}
+								alt={`Carta de ${card.title}`}
+								unoptimized
+								width={360}
+								height={560}
+								className={`${card.size} h-fit shrink-0 rounded-lg`}
+							/>
 							<div className="min-w-0">
 								<h3 className="font-display text-2xl leading-tight font-semibold">
 									{card.title}
