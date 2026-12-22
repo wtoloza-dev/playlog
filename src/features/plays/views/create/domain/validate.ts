@@ -3,6 +3,7 @@
  */
 
 import type { CreatePlayInput } from "@/features/plays/shared/domain/types";
+import { isHeatGame, parseCircuit } from "@/shared/domain/heat";
 
 export const MAX_PLAYERS = 12;
 
@@ -21,6 +22,7 @@ export function validatePlay(input: {
 	date?: unknown;
 	game?: unknown;
 	bggId?: unknown;
+	circuit?: unknown;
 	players?: unknown;
 	createdBy: string;
 }): CreatePlayInput {
@@ -62,11 +64,21 @@ export function validatePlay(input: {
 	}
 
 	const bggId = Number(input.bggId);
+	const validBggId = Number.isInteger(bggId) && bggId > 0 ? bggId : undefined;
+
+	// A Heat play needs its circuit to count in the championship.
+	let circuit: CreatePlayInput["circuit"];
+	if (isHeatGame({ game, bggId: validBggId })) {
+		circuit = parseCircuit(input.circuit);
+		if (!circuit) throw new ValidationError("Elige la pista de Heat.");
+	}
+
 	return {
 		date,
 		game,
-		bggId: Number.isInteger(bggId) && bggId > 0 ? bggId : undefined,
+		bggId: validBggId,
 		createdBy: input.createdBy,
+		circuit,
 		players,
 	};
 }

@@ -23,6 +23,7 @@ export async function getPlaysUseCase(): Promise<Play[]> {
 			game: data.game,
 			bggId: data.bggId,
 			gameThumbnailUrl: game?.imageUrl ?? game?.thumbnailUrl,
+			circuit: data.circuit,
 			players: data.players.map((p) => ({
 				position: p.position,
 				name: p.playerName,

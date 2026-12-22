@@ -15,6 +15,11 @@ const TABS = [
 		icon: "M4 20v-6h5v6M9.5 20V4h5v16M15 20v-9h5v9",
 	},
 	{
+		href: "/heat",
+		label: "Heat",
+		icon: "M5 21V4M5 4h13l-2 4 2 4H5",
+	},
+	{
 		href: "/games",
 		label: "Juegos",
 		icon: "M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10",

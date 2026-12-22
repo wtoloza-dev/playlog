@@ -3,6 +3,11 @@ import { CreatePlayPage } from "@/features/plays";
 
 export const metadata: Metadata = { title: "Anotar partida" };
 
-export default function NewPlayPage() {
-	return <CreatePlayPage />;
+export default async function NewPlayPage({
+	searchParams,
+}: {
+	searchParams: Promise<{ heat?: string }>;
+}) {
+	const { heat } = await searchParams;
+	return <CreatePlayPage presetHeat={heat === "1"} />;
 }

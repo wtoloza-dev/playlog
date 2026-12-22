@@ -1,7 +1,10 @@
 "use client";
 
+import type { HeatCircuit } from "@/constants/heat";
 import type { CollectionItem } from "@/features/my-games/domain/types";
+import { isHeatGame } from "@/shared/domain/heat";
 import type { PlayerEntry, SelectedGame } from "../domain/types";
+import { CircuitPicker } from "./CircuitPicker";
 import { GamePicker } from "./GamePicker";
 import { PlayerRanking } from "./PlayerRanking";
 
@@ -11,6 +14,8 @@ export interface CreatePlayFormProps {
 	game: SelectedGame | null;
 	date: string;
 	players: PlayerEntry[];
+	circuit: HeatCircuit | null;
+	onCircuitChange: (circuit: HeatCircuit) => void;
 	isSubmitting: boolean;
 	error: string | null;
 	onGameChange: (game: SelectedGame | null) => void;
@@ -25,6 +30,8 @@ export function CreatePlayForm({
 	game,
 	date,
 	players,
+	circuit,
+	onCircuitChange,
 	isSubmitting,
 	error,
 	onGameChange,
@@ -32,13 +39,18 @@ export function CreatePlayForm({
 	onPlayersChange,
 	onSubmit,
 }: CreatePlayFormProps) {
+	const heat = game
+		? isHeatGame({ game: game.name, bggId: game.bggId })
+		: false;
 	const missing = !game
 		? "Elige el juego."
-		: players.length < 2
-			? "Agrega al menos 2 jugadores."
-			: !date
-				? "Elige la fecha."
-				: null;
+		: heat && !circuit
+			? "Elige la pista de Heat."
+			: players.length < 2
+				? "Agrega al menos 2 jugadores."
+				: !date
+					? "Elige la fecha."
+					: null;
 
 	return (
 		<form onSubmit={onSubmit} className="flex flex-col gap-7">
@@ -48,6 +60,13 @@ export function CreatePlayForm({
 				<h2 className="text-lg font-semibold">¿A qué jugaron?</h2>
 				<GamePicker games={games} selected={game} onSelect={onGameChange} />
 			</section>
+
+			{heat && (
+				<section className="flex flex-col gap-3">
+					<h2 className="text-lg font-semibold">¿En qué pista?</h2>
+					<CircuitPicker circuit={circuit} onChange={onCircuitChange} />
+				</section>
+			)}
 
 			<section className="flex flex-col gap-3">
 				<h2 className="text-lg font-semibold">¿Quién ganó?</h2>

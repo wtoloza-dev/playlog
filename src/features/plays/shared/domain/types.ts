@@ -2,6 +2,8 @@
  * Play aggregate – shared domain types (read and write).
  */
 
+import type { HeatCircuit } from "@/constants/heat";
+
 /**
  * Player result in a play (read model).
  */
@@ -21,6 +23,8 @@ export interface Play {
 	bggId?: number;
 	/** From games cache (sheet); avoids BGG API call. */
 	gameThumbnailUrl?: string;
+	/** Heat only: the circuit raced. Heat plays without one stay out of the championship. */
+	circuit?: HeatCircuit;
 	players: PlayerResult[];
 }
 
@@ -32,5 +36,6 @@ export interface CreatePlayInput {
 	game: string;
 	bggId?: number;
 	createdBy: string;
+	circuit?: HeatCircuit;
 	players: { name: string; score?: number }[];
 }
