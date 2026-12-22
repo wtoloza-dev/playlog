@@ -40,7 +40,7 @@ export function GameStatsPage({ slug }: { slug: string }) {
 					className="size-28"
 				/>
 				<div className="min-w-0">
-					<h1 className="text-2xl font-extrabold">{data.game}</h1>
+					<h1 className="text-2xl font-semibold">{data.game}</h1>
 					<p className="text-muted">
 						{data.history.length}{" "}
 						{data.history.length === 1 ? "partida" : "partidas"}
@@ -55,7 +55,7 @@ export function GameStatsPage({ slug }: { slug: string }) {
 			</header>
 
 			<section>
-				<h2 className="mb-2 text-lg font-bold">Promedios en este juego</h2>
+				<h2 className="mb-2 text-lg font-semibold">Promedios en este juego</h2>
 				<ul className="panel divide-y divide-line">
 					{rankByAverage(data.players).map((player) => (
 						<li key={player.name} className="flex items-center gap-3 p-3">
@@ -79,7 +79,7 @@ export function GameStatsPage({ slug }: { slug: string }) {
 			</section>
 
 			<section>
-				<h2 className="mb-2 text-lg font-bold">Historial</h2>
+				<h2 className="mb-2 text-lg font-semibold">Historial</h2>
 				<ul className="panel divide-y divide-line">
 					{data.history.map((play) => (
 						<li key={play.id}>

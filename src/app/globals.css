@@ -1,18 +1,21 @@
 @import "tailwindcss";
 
-/* The table: green felt, white score sheets, and one wooden meeple color per player. */
+/* The table: warm paper, green felt, and one wooden meeple color per player. */
 :root {
-	--ground: #ecf1ee;
-	--card: #ffffff;
-	--ink: #15211e;
-	--muted: #52645e;
-	--line: #d3ded9;
+	--ground: #f6f2ea;
+	--card: #fffdf9;
+	--ink: #1c2622;
+	--muted: #5b655f;
+	--line: #e2dccf;
 	--felt: #1e5245;
 	--felt-deep: #163e34;
 	--action: #1e5245;
 	--on-action: #ffffff;
 	--gold: #f4b93e;
 	--danger: #b3261e;
+	--place-2: color-mix(in srgb, var(--ink) 28%, var(--card));
+	--place-3: color-mix(in srgb, var(--ink) 17%, var(--card));
+	--place-4: color-mix(in srgb, var(--ink) 8%, var(--card));
 
 	--meeple-blue: #2f6bd1;
 	--meeple-red: #d6402f;
@@ -26,11 +29,11 @@
 
 @media (prefers-color-scheme: dark) {
 	:root {
-		--ground: #0f1715;
-		--card: #18231f;
-		--ink: #e8efec;
-		--muted: #9db0a9;
-		--line: #2b3a35;
+		--ground: #121614;
+		--card: #1b221f;
+		--ink: #ebf0ed;
+		--muted: #a0aca6;
+		--line: #2d3733;
 		--felt: #1b463b;
 		--felt-deep: #12332a;
 		--action: #7fd1b5;
@@ -52,6 +55,9 @@
 	--color-on-action: var(--on-action);
 	--color-gold: var(--gold);
 	--color-danger: var(--danger);
+	--color-place-2: var(--place-2);
+	--color-place-3: var(--place-3);
+	--color-place-4: var(--place-4);
 	--font-sans: var(--font-body);
 	--font-display: var(--font-heading);
 }
@@ -80,7 +86,7 @@
 
 @layer components {
 	.btn {
-		@apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-[filter,opacity] disabled:cursor-not-allowed disabled:opacity-45;
+		@apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-[filter,opacity,transform] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45;
 	}
 	.btn-primary {
 		@apply bg-action text-on-action hover:brightness-110;

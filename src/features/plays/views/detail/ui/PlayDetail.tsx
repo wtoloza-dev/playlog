@@ -25,17 +25,18 @@ function Step({ player }: { player: PlayerResult }) {
 		<li className={`flex w-1/3 flex-col items-center ${step.order}`}>
 			<Meeple
 				color={playerColor(player.name)}
-				className="meeple-placed size-14 drop-shadow-[0_0_1.5px_white]"
+				outline
+				className="meeple-placed size-14"
 				style={{ animationDelay: `${(3 - player.position) * 150}ms` }}
 			/>
-			<span className="max-w-full truncate font-display text-lg font-bold">
+			<span className="max-w-full truncate font-display text-lg font-semibold">
 				{player.name}
 			</span>
 			<span className="text-sm text-white/75 tabular-nums">
 				{player.score !== undefined ? `${player.score} puntos` : " "}
 			</span>
 			<span
-				className={`mt-1 flex w-full justify-center rounded-t-lg bg-felt-deep pt-1 font-display text-2xl font-extrabold ${step.height}`}
+				className={`mt-1 flex w-full justify-center rounded-t-lg bg-felt-deep pt-1 font-display text-2xl font-semibold ${step.height}`}
 			>
 				{player.position}
 			</span>
@@ -58,7 +59,7 @@ export function PlayDetail({ play }: PlayDetailProps) {
 					className="size-28"
 				/>
 				<div className="min-w-0">
-					<h1 className="text-2xl font-extrabold">{play.game}</h1>
+					<h1 className="text-2xl font-semibold">{play.game}</h1>
 					<p className="text-muted">{formatNight(play.date)}</p>
 					<Link
 						href={`/plays/stats/games/${slugify(play.game)}`}
@@ -82,7 +83,7 @@ export function PlayDetail({ play }: PlayDetailProps) {
 				<ol start={4} className="panel divide-y divide-line">
 					{rest.map((player) => (
 						<li key={player.name} className="flex items-center gap-3 p-3">
-							<span className="w-5 text-center font-display font-bold">
+							<span className="w-5 text-center font-display font-semibold">
 								{player.position}
 							</span>
 							<Meeple color={playerColor(player.name)} className="size-6" />

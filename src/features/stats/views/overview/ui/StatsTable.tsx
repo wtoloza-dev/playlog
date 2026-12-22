@@ -50,7 +50,7 @@ const ROWS: Row[] = [
 export function StatsTable({ players }: { players: PlayerStats[] }) {
 	return (
 		<section>
-			<h2 className="mb-2 text-lg font-bold">La planilla</h2>
+			<h2 className="mb-2 text-lg font-semibold">La planilla</h2>
 			<div className="panel overflow-x-auto">
 				<table className="w-full text-center text-sm">
 					<thead>
@@ -66,7 +66,7 @@ export function StatsTable({ players }: { players: PlayerStats[] }) {
 											color={playerColor(player.name)}
 											className="size-8"
 										/>
-										<span className="font-display font-bold">
+										<span className="font-display font-semibold">
 											{player.name}
 										</span>
 									</Link>
@@ -96,7 +96,7 @@ export function StatsTable({ players }: { players: PlayerStats[] }) {
 											<span
 												className={`inline-block rounded-md px-1.5 py-0.5 ${
 													values[index] === target
-														? "bg-gold font-bold text-neutral-900"
+														? "bg-gold font-semibold text-neutral-900"
 														: ""
 												}`}
 											>

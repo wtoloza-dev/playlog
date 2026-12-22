@@ -5,7 +5,7 @@ import type { Award } from "../domain/types";
 export function Awards({ awards }: { awards: Award[] }) {
 	return (
 		<section>
-			<h2 className="mb-2 text-lg font-bold">Premios de la mesa</h2>
+			<h2 className="mb-2 text-lg font-semibold">Premios de la mesa</h2>
 			<ul className="grid grid-cols-2 gap-3">
 				{awards.map((award) => (
 					<li
@@ -17,11 +17,12 @@ export function Awards({ awards }: { awards: Award[] }) {
 								<Meeple
 									key={name}
 									color={playerColor(name)}
-									className="size-11 drop-shadow-[0_0_1.5px_white]"
+									outline
+									className="size-11"
 								/>
 							))}
 						</span>
-						<h3 className="text-lg font-extrabold leading-tight text-gold">
+						<h3 className="text-lg font-semibold leading-tight text-gold">
 							{award.title}
 						</h3>
 						<p className="font-semibold">{award.names.join(" y ")}</p>

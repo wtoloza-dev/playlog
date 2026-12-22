@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { playerColor } from "@/shared/domain/players";
+import { Icon } from "@/shared/ui/Icon";
 import { Meeple } from "@/shared/ui/Meeple";
 import { canSortByScore, move, sortByScore } from "../domain/ranking";
 import type { PlayerEntry } from "../domain/types";
@@ -35,15 +36,14 @@ export function PlayerRanking({
 	return (
 		<div className="flex flex-col gap-3">
 			<p className="text-sm text-muted">
-				Toca los jugadores en el orden en que quedaron, empezando por quien
-				ganó.
+				Toca a cada jugador en el orden en que quedaron: primero quien ganó.
 			</p>
 
 			{players.length > 0 && (
 				<ol className="panel divide-y divide-line">
 					{players.map((player, index) => (
 						<li key={player.name} className="flex items-center gap-2 p-2">
-							<span className="w-5 text-center font-display font-bold tabular-nums">
+							<span className="w-5 text-center font-display font-semibold tabular-nums">
 								{index + 1}
 							</span>
 							<Meeple color={playerColor(player.name)} className="size-6" />
@@ -70,17 +70,17 @@ export function PlayerRanking({
 								onClick={() => onChange(move(players, index, -1))}
 								disabled={index === 0}
 								aria-label={`Subir a ${player.name}`}
-								className="size-10 rounded-lg text-lg text-muted disabled:opacity-30"
+								className="flex size-11 items-center justify-center rounded-lg text-muted disabled:opacity-30"
 							>
-								↑
+								<Icon name="up" />
 							</button>
 							<button
 								type="button"
 								onClick={() => onChange(players.filter((_, i) => i !== index))}
 								aria-label={`Quitar a ${player.name}`}
-								className="size-10 rounded-lg text-muted"
+								className="flex size-11 items-center justify-center rounded-lg text-muted"
 							>
-								✕
+								<Icon name="close" />
 							</button>
 						</li>
 					))}

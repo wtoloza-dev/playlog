@@ -37,7 +37,7 @@ export function EmptyState({
 }) {
 	return (
 		<div className="panel flex flex-col items-start gap-3 p-6">
-			<h2 className="text-lg font-bold">{title}</h2>
+			<h2 className="text-lg font-semibold">{title}</h2>
 			{children}
 		</div>
 	);

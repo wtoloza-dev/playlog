@@ -2,9 +2,9 @@
 
 const PLACES = [
 	{ label: "1º", fill: "bg-gold text-neutral-900" },
-	{ label: "2º", fill: "bg-[color-mix(in_srgb,var(--ink)_28%,var(--card))]" },
-	{ label: "3º", fill: "bg-[color-mix(in_srgb,var(--ink)_17%,var(--card))]" },
-	{ label: "4º+", fill: "bg-[color-mix(in_srgb,var(--ink)_8%,var(--card))]" },
+	{ label: "2º", fill: "bg-place-2" },
+	{ label: "3º", fill: "bg-place-3" },
+	{ label: "4º+", fill: "bg-place-4" },
 ];
 
 /** One column per place; the bar's height is the share of plays ending there. */
@@ -14,7 +14,7 @@ export function PlacesChart({ places }: { places: number[] }) {
 		<ul aria-label="Veces en cada puesto" className="grid grid-cols-4 gap-2">
 			{PLACES.map((place, index) => (
 				<li key={place.label} className="flex flex-col items-center gap-1">
-					<span className="font-display text-sm font-bold tabular-nums">
+					<span className="font-display text-sm font-semibold tabular-nums">
 						{places[index]}
 					</span>
 					<span aria-hidden="true" className="flex h-10 w-full items-end">
@@ -41,7 +41,7 @@ export function RecentForm({ recent }: { recent: number[] }) {
 				<span
 					// biome-ignore lint/suspicious/noArrayIndexKey: a fixed sequence
 					key={index}
-					className={`flex size-6 items-center justify-center rounded-md text-xs font-bold tabular-nums ${PLACES[Math.min(position, 4) - 1].fill}`}
+					className={`flex size-6 items-center justify-center rounded-md text-xs font-semibold tabular-nums ${PLACES[Math.min(position, 4) - 1].fill}`}
 				>
 					{position}
 				</span>
