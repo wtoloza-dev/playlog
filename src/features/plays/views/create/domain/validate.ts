@@ -3,6 +3,7 @@
  */
 
 import type { CreatePlayInput } from "@/features/plays/shared/domain/types";
+import { isHeatGame, parseEdition } from "@/shared/domain/heat";
 
 export const MAX_PLAYERS = 12;
 
@@ -21,6 +22,8 @@ export function validatePlay(input: {
 	date?: unknown;
 	game?: unknown;
 	bggId?: unknown;
+	edition?: unknown;
+	circuit?: unknown;
 	players?: unknown;
 	createdBy: string;
 }): CreatePlayInput {
@@ -62,11 +65,24 @@ export function validatePlay(input: {
 	}
 
 	const bggId = Number(input.bggId);
+	const validBggId = Number.isInteger(bggId) && bggId > 0 ? bggId : undefined;
+
+	// Only Heat has editions, and a Heat play needs one to count in the tournament.
+	let edition: CreatePlayInput["edition"];
+	let circuit: string | undefined;
+	if (isHeatGame({ game, bggId: validBggId })) {
+		edition = parseEdition(input.edition);
+		if (!edition) throw new ValidationError("Elige la versión de Heat.");
+		circuit = cleanText(input.circuit, 40) || undefined;
+	}
+
 	return {
 		date,
 		game,
-		bggId: Number.isInteger(bggId) && bggId > 0 ? bggId : undefined,
+		bggId: validBggId,
 		createdBy: input.createdBy,
+		edition,
+		circuit,
 		players,
 	};
 }

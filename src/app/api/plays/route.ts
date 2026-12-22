@@ -39,6 +39,8 @@ export async function POST(request: Request) {
 			date: body?.date,
 			game: body?.game,
 			bggId: body?.bggId,
+			edition: body?.edition,
+			circuit: body?.circuit,
 			players: body?.players,
 			createdBy: session.user.email,
 		});

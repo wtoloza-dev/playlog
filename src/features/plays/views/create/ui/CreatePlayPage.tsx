@@ -3,21 +3,45 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useSWR, { useSWRConfig } from "swr";
-import { API_MY_GAMES, API_PLAYS, PLAYER_NAMES } from "@/constants";
+import {
+	API_MY_GAMES,
+	API_PLAYS,
+	HEAT_BGG_ID,
+	HEAT_NAME,
+	PLAYER_NAMES,
+} from "@/constants";
+import type { HeatEdition } from "@/constants/heat";
 import type { CollectionItem } from "@/features/my-games/domain/types";
 import type { Play } from "@/features/plays/shared/domain/types";
 import { todayLocal } from "@/shared/domain/date";
 import { fetchJson } from "@/shared/domain/fetcher";
+import { isHeatGame } from "@/shared/domain/heat";
 import type { PlayerEntry, SelectedGame } from "../domain/types";
 import { CreatePlayForm } from "./CreatePlayForm";
 
-export function CreatePlayPage() {
+export function CreatePlayPage({
+	presetHeat = false,
+}: {
+	presetHeat?: boolean;
+}) {
 	const router = useRouter();
 	const { mutate } = useSWRConfig();
 	const { data: collection = [] } = useSWR<CollectionItem[]>(API_MY_GAMES);
 	const { data: plays = [] } = useSWR<Play[]>(API_PLAYS);
 
-	const [game, setGame] = useState<SelectedGame | null>(null);
+	// undefined: nothing picked yet, so the Heat link may fill it in.
+	const [picked, setPicked] = useState<SelectedGame | null>();
+	const heatInCollection = collection.find((g) => g.bggId === HEAT_BGG_ID);
+	const preset: SelectedGame | null = presetHeat
+		? {
+				name: heatInCollection?.name ?? HEAT_NAME,
+				bggId: HEAT_BGG_ID,
+				imageUrl: heatInCollection?.imageUrl ?? heatInCollection?.thumbnailUrl,
+			}
+		: null;
+	const game = picked === undefined ? preset : picked;
+	const [edition, setEdition] = useState<HeatEdition | null>(null);
+	const [circuit, setCircuit] = useState("");
 	const [date, setDate] = useState(() => todayLocal());
 	const [players, setPlayers] = useState<PlayerEntry[]>([]);
 	const [isSubmitting, setIsSubmitting] = useState(false);
@@ -44,6 +68,9 @@ export function CreatePlayPage() {
 					date,
 					game: game.name,
 					bggId: game.bggId,
+					...(isHeatGame({ game: game.name, bggId: game.bggId })
+						? { edition, circuit }
+						: {}),
 					players: players.map((p) => ({
 						name: p.name,
 						score: p.score.trim() === "" ? undefined : Number(p.score),
@@ -69,7 +96,11 @@ export function CreatePlayPage() {
 			players={players}
 			isSubmitting={isSubmitting}
 			error={error}
-			onGameChange={setGame}
+			edition={edition}
+			circuit={circuit}
+			onEditionChange={setEdition}
+			onCircuitChange={setCircuit}
+			onGameChange={setPicked}
 			onDateChange={setDate}
 			onPlayersChange={setPlayers}
 			onSubmit={handleSubmit}

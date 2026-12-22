@@ -17,6 +17,7 @@ src/
 ├── features/
 │   ├── auth/
 │   ├── bgg/                # Search hook and results list
+│   ├── heat/               # Heat tournament: F1 points, standings, races
 │   ├── my-games/           # Collection: repository, use case, screen
 │   ├── plays/
 │   │   ├── shared/         # Types, repository, game identity
@@ -32,6 +33,18 @@ src/
 A game is identified by its BGG id, not its spelling. `unifyGameNames` gives
 every play of one game the collection's name, so differently typed titles are
 counted together. The sheet itself is not rewritten.
+
+## Heat tournament
+
+`/heat` is a championship for Heat: Pedal to the Metal and its two
+expansions. There is no separate store: a Heat play is a race when it carries
+an edition (`base`, `heavy-rain`, `tunnel-vision`). Older plays without one
+stay out. Points follow the F1 scale (25, 18, 15, 12, 10, 8, 6, 4, 2, 1);
+ties break on wins, then podiums, then average place.
+
+The `plays` sheet has two extra columns after the score: **J `edition`** and
+**K `circuit`** (free text). Add those headers to the sheet. Old rows leave
+them empty.
 
 ## Caching
 

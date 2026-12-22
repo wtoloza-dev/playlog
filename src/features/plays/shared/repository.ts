@@ -4,8 +4,10 @@
  */
 
 import { ulid } from "ulid";
+import type { HeatEdition } from "@/constants/heat";
 import { getSheetsClient, SHEET_ID, SHEET_NAME } from "@/lib";
 import { CACHE_KEYS, get, invalidate, set } from "@/lib/sheetsCache";
+import { parseEdition } from "@/shared/domain/heat";
 import { decodeEntities } from "@/shared/domain/text";
 import type { CreatePlayInput } from "./domain/types";
 
@@ -20,6 +22,8 @@ interface PlayRow {
 	position: number;
 	playerName: string;
 	score?: number;
+	edition?: HeatEdition;
+	circuit?: string;
 }
 
 /** Aggregated play from persistence. */
@@ -30,6 +34,8 @@ export interface PlayData {
 	bggId?: number;
 	createdBy: string;
 	createdAt: string;
+	edition?: HeatEdition;
+	circuit?: string;
 	players: {
 		position: number;
 		playerName: string;
@@ -44,7 +50,7 @@ export async function getPlays(): Promise<PlayData[]> {
 	const sheets = getSheetsClient();
 	const response = await sheets.spreadsheets.values.get({
 		spreadsheetId: SHEET_ID,
-		range: `${SHEET_NAME}!A:I`,
+		range: `${SHEET_NAME}!A:K`,
 	});
 	const rows = response.data.values || [];
 	const dataRows: PlayRow[] = rows.slice(1).map((row) => ({
@@ -57,6 +63,8 @@ export async function getPlays(): Promise<PlayData[]> {
 		position: Number(row[6]),
 		playerName: String(row[7] ?? "").trim(),
 		score: row[8] ? Number(row[8]) : undefined,
+		edition: parseEdition(row[9]),
+		circuit: row[10] ? String(row[10]).trim() : undefined,
 	}));
 
 	const playsMap = new Map<string, PlayData>();
@@ -70,6 +78,8 @@ export async function getPlays(): Promise<PlayData[]> {
 				bggId: row.bggId,
 				createdBy: row.createdBy,
 				createdAt: row.createdAt,
+				edition: row.edition,
+				circuit: row.circuit,
 				players: [],
 			});
 		}
@@ -107,11 +117,13 @@ export async function createPlay(data: CreatePlayInput): Promise<string> {
 		index + 1,
 		player.name,
 		player.score ?? "",
+		data.edition ?? "",
+		data.circuit ?? "",
 	]);
 
 	await sheets.spreadsheets.values.append({
 		spreadsheetId: SHEET_ID,
-		range: `${SHEET_NAME}!A:I`,
+		range: `${SHEET_NAME}!A:K`,
 		valueInputOption: "USER_ENTERED",
 		requestBody: { values: rows },
 	});
