@@ -39,22 +39,36 @@ export function toRaces(plays: Play[]): HeatRace[] {
 	});
 }
 
-/** Points, then wins, then podiums, then the better average place. */
-function byStanding(a: HeatStanding, b: HeatStanding): number {
+/**
+ * Points first. The official rule for a tie is the better finish in the most
+ * recent race; wins, podiums and the average place only settle what is left.
+ */
+function byStanding(
+	a: HeatStanding,
+	b: HeatStanding,
+	lastPlace: Map<string, number>,
+): number {
+	const last = (row: HeatStanding) =>
+		lastPlace.get(row.name) ?? Number.POSITIVE_INFINITY;
 	return (
 		b.points - a.points ||
+		(last(a) === last(b) ? 0 : last(a) < last(b) ? -1 : 1) ||
 		b.wins - a.wins ||
 		b.podiums - a.podiums ||
 		a.averagePosition - b.averagePosition
 	);
 }
 
+/** Races come newest first. */
 export function computeStandings(races: HeatRace[]): HeatStanding[] {
 	const table = new Map<
 		string,
 		Omit<HeatStanding, "rank" | "averagePosition">
 	>();
 	const positions = new Map<string, number>();
+	const lastPlace = new Map(
+		(races[0]?.results ?? []).map((r) => [r.name, r.position]),
+	);
 
 	for (const race of races) {
 		for (const result of race.results) {
@@ -84,12 +98,14 @@ export function computeStandings(races: HeatRace[]): HeatStanding[] {
 			averagePosition:
 				Math.round(((positions.get(row.name) ?? 0) / row.races) * 100) / 100,
 		}))
-		.sort((a, b) => byStanding(a, b) || a.name.localeCompare(b.name));
+		.sort(
+			(a, b) => byStanding(a, b, lastPlace) || a.name.localeCompare(b.name),
+		);
 
 	const ranked: HeatStanding[] = [];
 	for (const [index, row] of sorted.entries()) {
 		const previous = ranked[index - 1];
-		const tied = previous && byStanding(previous, row) === 0;
+		const tied = previous && byStanding(previous, row, lastPlace) === 0;
 		ranked.push({ ...row, rank: tied ? previous.rank : index + 1 });
 	}
 	return ranked;

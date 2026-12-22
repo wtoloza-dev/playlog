@@ -67,34 +67,37 @@ describe("championship", () => {
 		expect(twice).toMatchObject({ races: 2, lastWinner: "Jess" });
 	});
 
-	test("a tie on every tiebreaker shares the rank", () => {
-		const tied = computeTournament([
-			race("a", ["Will", "Jess"], "usa"),
+	test("a tie on points goes to the better finish in the latest race", () => {
+		const { standings: all } = computeTournament([
+			race("c", ["Will", "Jess"], "usa"), // newest: Will ahead
 			race("b", ["Jess", "Will"], "italy"),
-		]).standings;
-		expect(tied.map((s) => s.rank)).toEqual([1, 1]);
-	});
-
-	test("three-way tie on points, wins and podiums", () => {
-		const { standings: all } = computeTournament([
-			race("a", ["Will", "Jess", "Ivan"], "usa"),
-			race("b", ["Ivan", "Will", "Jess"], "usa"),
-			race("c", ["Jess", "Ivan", "Will"], "usa"),
+			race("a", ["Will", "Jess"], "japan"),
 		]);
-		expect(all.map((s) => s.points)).toEqual([58, 58, 58]);
-		expect(all.map((s) => s.rank)).toEqual([1, 1, 1]);
+		// Will 25+18+25, Jess 18+25+18: Will leads on points anyway.
+		expect(all.map((s) => s.name)).toEqual(["Will", "Jess"]);
+
+		const tied = computeTournament([
+			race("b", ["Jess", "Will"], "italy"), // newest: Jess ahead
+			race("a", ["Will", "Jess"], "usa"),
+		]).standings;
+		expect(tied.map((s) => [s.name, s.points])).toEqual([
+			["Jess", 43],
+			["Will", 43],
+		]);
+		expect(tied.map((s) => s.rank)).toEqual([1, 2]);
 	});
 
-	test("wins break a tie on points, even against more podiums", () => {
+	test("players tied on everything share the rank", () => {
+		// Neither raced last, and both have the same wins, podiums and places.
 		const { standings: all } = computeTournament([
-			race("a", ["Will", "Jess", "A", "B", "C", "D"], "usa"),
-			race("b", ["E", "F", "Jess", "G", "H", "Will"], "italy"),
+			race("c", ["Ivan", "Felipe"], "spain"),
+			race("b", ["Jess", "Will"], "italy"),
+			race("a", ["Will", "Jess"], "usa"),
 		]);
 		const will = all.find((s) => s.name === "Will");
 		const jess = all.find((s) => s.name === "Jess");
-		expect([will?.points, jess?.points]).toEqual([33, 33]);
-		expect([will?.podiums, jess?.podiums]).toEqual([1, 2]);
-		expect(will?.rank).toBeLessThan(jess?.rank ?? 0);
+		expect([will?.points, jess?.points]).toEqual([43, 43]);
+		expect(will?.rank).toBe(jess?.rank);
 	});
 });
 

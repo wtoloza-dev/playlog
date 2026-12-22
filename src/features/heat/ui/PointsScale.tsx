@@ -18,8 +18,9 @@ export function PointsScale() {
 				))}
 			</ol>
 			<p className="mt-2 text-sm text-muted">
-				Empata quien tenga más victorias, luego más podios, luego mejor puesto
-				promedio.
+				Si empatan en puntos, va delante quien terminó mejor la última carrera.
+				La parrilla de la siguiente sale en este orden de la clasificación, con
+				el líder en la pole.
 			</p>
 		</section>
 	);
