@@ -26,13 +26,14 @@ export default async function LoginPage({
 						<Meeple
 							key={color}
 							color={`var(--meeple-${color})`}
-							className="meeple-placed size-16 drop-shadow-[0_0_2px_white]"
+							outline
+							className="meeple-placed size-16"
 							style={{ animationDelay: `${index * 120}ms` }}
 						/>
 					))}
 				</div>
 				<div>
-					<h1 className="text-5xl font-extrabold">PlayLog</h1>
+					<h1 className="text-5xl font-semibold">PlayLog</h1>
 					<p className="mt-2 text-lg text-white/80">
 						El marcador de nuestras noches de juegos.
 					</p>

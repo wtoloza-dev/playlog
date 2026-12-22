@@ -37,7 +37,7 @@ export function GamePicker({
 					sizes="64px"
 					className="size-16"
 				/>
-				<p className="min-w-0 flex-1 font-display text-lg font-bold">
+				<p className="min-w-0 flex-1 font-display text-lg font-semibold">
 					{selected.name}
 				</p>
 				<button

@@ -23,7 +23,7 @@ export function StatsPage() {
 	return (
 		<div className="flex flex-col gap-6">
 			<div>
-				<h1 className="text-3xl font-extrabold">Marcador</h1>
+				<h1 className="text-3xl font-semibold">Marcador</h1>
 				<p className="text-muted">
 					{data.totalPlays} partidas en {data.nights} noches de juegos
 				</p>
@@ -42,7 +42,7 @@ export function StatsPage() {
 					<Awards awards={data.awards} />
 
 					<section>
-						<h2 className="mb-2 text-lg font-bold">Juegos más jugados</h2>
+						<h2 className="mb-2 text-lg font-semibold">Juegos más jugados</h2>
 						<ul className="panel divide-y divide-line">
 							{data.games.map((game) => (
 								<li key={game.slug}>
@@ -66,7 +66,7 @@ export function StatsPage() {
 											</span>
 										</span>
 										<span className="text-right text-sm text-muted">
-											<span className="block font-display text-xl font-bold text-ink tabular-nums">
+											<span className="block font-display text-xl font-semibold text-ink tabular-nums">
 												{game.plays}
 											</span>
 											{game.plays === 1 ? "partida" : "partidas"}

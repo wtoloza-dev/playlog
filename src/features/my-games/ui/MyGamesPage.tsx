@@ -66,7 +66,7 @@ export function MyGamesPage() {
 	return (
 		<div className="flex flex-col gap-4">
 			<div className="flex items-baseline justify-between gap-3">
-				<h1 className="text-3xl font-extrabold">Juegos</h1>
+				<h1 className="text-3xl font-semibold">Juegos</h1>
 				<p className="text-muted">{data.length} en la colección</p>
 			</div>
 

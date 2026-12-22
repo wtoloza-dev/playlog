@@ -29,12 +29,12 @@ export function PlayCard({ play, title = play.game }: PlayCardProps) {
 				{winner && (
 					<p className="flex items-center gap-2">
 						<Meeple color={playerColor(winner.name)} className="size-7" />
-						<span className="truncate font-display text-xl font-bold">
+						<span className="truncate font-display text-xl font-semibold">
 							{winner.name}
-							<span className="sr-only">, ganador</span>
 						</span>
+						<span className="shrink-0 text-sm text-muted">ganó</span>
 						{winner.score !== undefined && (
-							<span className="ml-auto font-display text-xl font-bold tabular-nums">
+							<span className="ml-auto pl-2 font-display text-xl font-semibold tabular-nums">
 								{winner.score}
 							</span>
 						)}

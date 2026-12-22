@@ -42,15 +42,15 @@ export function CreatePlayForm({
 
 	return (
 		<form onSubmit={onSubmit} className="flex flex-col gap-7">
-			<h1 className="text-3xl font-extrabold">Anotar partida</h1>
+			<h1 className="text-3xl font-semibold">Anotar partida</h1>
 
 			<section className="flex flex-col gap-3">
-				<h2 className="text-lg font-bold">¿Qué jugaron?</h2>
+				<h2 className="text-lg font-semibold">¿A qué jugaron?</h2>
 				<GamePicker games={games} selected={game} onSelect={onGameChange} />
 			</section>
 
 			<section className="flex flex-col gap-3">
-				<h2 className="text-lg font-bold">¿Cómo quedaron?</h2>
+				<h2 className="text-lg font-semibold">¿Quién ganó?</h2>
 				<PlayerRanking
 					known={knownPlayers}
 					players={players}
@@ -59,7 +59,7 @@ export function CreatePlayForm({
 			</section>
 
 			<label className="flex flex-col gap-2">
-				<span className="font-display text-lg font-bold">¿Cuándo?</span>
+				<span className="font-display text-lg font-semibold">¿Cuándo fue?</span>
 				<input
 					type="date"
 					value={date}
@@ -68,7 +68,7 @@ export function CreatePlayForm({
 				/>
 			</label>
 
-			<div className="flex flex-col gap-2">
+			<div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] flex flex-col gap-2 bg-ground py-3 sm:static sm:py-0">
 				{error && (
 					<p role="alert" className="text-danger">
 						{error}

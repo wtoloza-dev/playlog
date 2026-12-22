@@ -21,7 +21,7 @@ export function Cover({
 			) : (
 				<span
 					aria-hidden="true"
-					className="absolute inset-0 flex items-center justify-center font-display text-2xl font-bold text-white"
+					className="absolute inset-0 flex items-center justify-center font-display text-2xl font-semibold text-white"
 				>
 					{name.charAt(0).toUpperCase()}
 				</span>

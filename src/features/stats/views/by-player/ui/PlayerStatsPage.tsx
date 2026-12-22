@@ -41,11 +41,11 @@ export function PlayerStatsPage({ playerName }: { playerName: string }) {
 
 			<header className="flex items-center gap-4">
 				<Meeple color={playerColor(data.name)} className="size-20" />
-				<h1 className="text-4xl font-extrabold">{data.name}</h1>
+				<h1 className="text-4xl font-semibold">{data.name}</h1>
 			</header>
 
 			<section className="panel flex flex-col gap-3 p-4">
-				<h2 className="text-lg font-bold">Dónde suele quedar</h2>
+				<h2 className="text-lg font-semibold">Dónde suele quedar</h2>
 				<PlacesChart places={data.places} />
 				<RecentForm recent={data.recent} />
 			</section>
@@ -54,13 +54,13 @@ export function PlayerStatsPage({ playerName }: { playerName: string }) {
 				{facts.map(([label, value]) => (
 					<div key={label} className="flex justify-between px-4 py-2.5">
 						<dt className="text-muted">{label}</dt>
-						<dd className="font-display font-bold tabular-nums">{value}</dd>
+						<dd className="font-display font-semibold tabular-nums">{value}</dd>
 					</div>
 				))}
 			</dl>
 
 			<section>
-				<h2 className="mb-2 text-lg font-bold">
+				<h2 className="mb-2 text-lg font-semibold">
 					Sus juegos, del mejor al peor
 				</h2>
 				<ul className="panel divide-y divide-line">
