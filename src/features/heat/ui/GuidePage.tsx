@@ -255,14 +255,17 @@ export function GuidePage() {
 				</p>
 				<ol className="flex flex-col gap-2">
 					{STEPS.map((step, index) => (
-						<li key={step.title} className="panel flex gap-3 p-3">
+						<li
+							key={step.title}
+							className="panel flex gap-3 p-3 sm:gap-4 sm:p-4"
+						>
 							<Image
 								src={`/pasos-heat/${index + 1}.png`}
 								alt=""
 								unoptimized
-								width={88}
-								height={88}
-								className="size-16 shrink-0 rounded-full"
+								width={160}
+								height={160}
+								className="size-20 shrink-0 rounded-full sm:size-28"
 							/>
 							<div className="min-w-0">
 								<h3 className="font-display text-2xl leading-tight font-semibold">
